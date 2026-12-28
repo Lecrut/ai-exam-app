@@ -34,7 +34,7 @@ header :focus-visible{outline-color:#fff}
 </style>
 <header class="band">
   <div class="row"><h1>Trener ścieżek</h1>
-  <nav aria-label="Widok"><button id="v-dzis">Dziś</button><button id="v-start">Trening</button><button id="v-schemat">Schemat</button><button id="v-przypadki">Całe przypadki</button><button id="v-droga">Co z czego wynika</button><button id="v-slownik">Słownik</button><button id="v-postep">Postępy</button></nav></div>
+  <nav aria-label="Widok"><button data-v="dzis">Nauka</button><button data-v="mapa">Mapa</button><button data-v="start">Trening</button><button data-v="przypadki">Przypadki</button><button data-v="wiecej">Więcej</button></nav></div>
 </header>
 
 <style>
@@ -57,26 +57,38 @@ header :focus-visible{outline-color:#fff}
 </style>
 <main>
 <section id="dzis" class="band">
-  <div><h2 id="dd"></h2><div id="dg0"></div></div>
+  <h2 id="dd"></h2><div id="dg0"></div>
   <div id="dp0"></div>
   <div id="ds"></div>
-  <div><h2>Poza kartami</h2><div class="obok"><button id="dt1"><b>Trening ścieżek</b>15 pytań: odruchy, rozpoznawanie i układanie odpowiedzi.</button><button id="dt3"><b>Cały przypadek</b>Jeden opis i osiem pytań, jak na egzaminie.</button></div></div>
+  <div class="obok"><button id="dt3"><b>Cały przypadek</b>Opis i osiem pytań, jak na egzaminie.</button></div>
   <div id="di"></div>
 </section>
+<section id="mapa" class="band" hidden>
+  <h2>Mapa</h2><p>Każda kropka to jedna krótka lekcja.</p><div id="mp"></div>
+</section>
+<section id="lekcja" class="band" hidden>
+  <div class="top"><button id="lx" aria-label="Zamknij lekcję">✕</button><div id="lk" role="img"></div><button id="li" aria-label="Pełny opis">?</button></div>
+  <h2 id="ln"></h2>
+  <svg id="ls" viewBox="0 0 320 200" aria-hidden="true"></svg>
+  <label id="lsl" hidden><span id="lrt"></span><input type="range" id="lr"></label>
+  <div class="slowa"><b id="lz" hidden>Uwaga, tu zawodzi</b><p id="lp" aria-live="polite"></p></div>
+  <div id="lq" hidden></div>
+  <div id="lg"><button id="lw">Wstecz</button><button class="go" id="ld0">Dalej</button></div>
+</section>
 <section id="karty" class="band" hidden>
-  <div class="top"><button id="kq">Zakończ</button><div class="bar"><i id="kb"></i></div><span id="kc"></span></div>
+  <div class="top"><button id="kq" aria-label="Zakończ powtórki">✕</button><div class="bar"><i id="kb"></i></div><span id="kc"></span></div>
   <div id="kk" aria-live="polite"></div><div id="ka"></div>
 </section>
 <section id="wiecej" class="band" hidden>
-  <h2>Więcej</h2><div class="obok" style="margin-top:16px"><button data-v="schemat"><b>Schemat</b>Drzewko wyborów dla każdego typu pytania.</button><button data-v="przypadki"><b>Całe przypadki</b>Dziesięć wymyślonych opisów z ośmioma pytaniami.</button><button data-v="postep"><b>Postępy</b>Przenieś je na drugie urządzenie albo zapisz kopię.</button></div>
+  <h2>Więcej</h2><div class="obok"><button data-v="slownik"><b>Słownik</b>Szukaj dowolnego hasła.</button><button data-v="schemat"><b>Schemat</b>Drzewko wyborów dla każdego typu pytania.</button><button data-v="droga"><b>Całość do czytania</b>Wszystkie działy tekstem, do przejrzenia przed egzaminem.</button><button data-v="postep"><b>Postępy</b>Przenieś je na drugie urządzenie albo zapisz kopię.</button></div>
 </section>
 <section id="postep" class="band" hidden>
-  <h2>Postępy</h2><p style="margin-top:6px">Zapisują się tylko na tym urządzeniu. Tutaj przeniesiesz je na drugie. Nic się nie nadpisze: przy każdej karcie zostaje nowsza odpowiedź.</p><p id="pi1" style="margin-top:6px"></p>
+  <h2>Postępy</h2><p>Zapisują się tylko na tym urządzeniu. Tutaj przeniesiesz je na drugie. Przy każdej karcie zostaje nowsza odpowiedź.</p><p id="pi1"></p>
   <div id="pw" hidden><h3>Ten link zawiera postępy z innego urządzenia</h3><p>Na iPhonie skopiuj kod i wklej go w aplikacji z ekranu telefonu, bo ma osobną pamięć niż Safari.</p><div class="acts"><button class="go" id="py">Wczytaj tutaj</button><button id="pk">Skopiuj kod</button></div></div>
   <p id="pm" aria-live="polite"></p>
-  <div class="przen"><div><h3>Wyślij z tego urządzenia</h3><p>Zeskanuj kod aparatem drugiego urządzenia albo wyślij sobie link.</p><div id="qr"></div><button class="go" id="pl">Udostępnij link</button></div>
+  <div class="przen"><div><h3>Wyślij z tego urządzenia</h3><p>Zeskanuj kod aparatem drugiego urządzenia. Jeśli go nie łapie, wyślij sobie link.</p><div id="qr"></div><button class="go" id="pl">Udostępnij link</button></div>
   <div><h3>Wczytaj na tym urządzeniu</h3><label for="pt">Wklej link albo kod</label><textarea id="pt"></textarea><div class="acts"><button class="go" id="pb">Wczytaj</button></div>
-  <h3 style="margin-top:34px">Kopia zapasowa</h3><p>Plik przyda się, gdyby przeglądarka wyczyściła dane.</p><div class="acts"><button id="ps">Zapisz kopię</button><label class="plik">Wczytaj kopię<input type="file" id="pf" accept=".json,application/json"></label></div></div></div>
+  <h3 style="margin-top:34px">Kopia zapasowa</h3><p>Przyda się, gdyby przeglądarka wyczyściła dane.</p><div class="acts"><button id="ps">Zapisz kopię</button><label class="plik">Wczytaj kopię<input type="file" id="pf" accept=".json,application/json"></label></div></div></div>
 </section>
 <section id="start" class="band" hidden>
   <div class="hero"><div><h2 id="ht"></h2><p id="hp"></p></div><button class="go" id="run">Zacznij trening</button></div>
@@ -183,7 +195,7 @@ dialog::backdrop{background:#000a}
   <input id="szuk" type="search" placeholder="Szukaj, np. RMSE" aria-label="Szukaj w słowniku"><div id="lista"></div>
 </section>
 </main>
-<nav class="dol" aria-label="Menu"><button data-v="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Dziś</button><button data-v="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V9q0-3 3-3h6q3 0 3-3"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="4" r="1.5"/><circle cx="11" cy="6" r="1.5"/></svg>Trening</button><button data-v="droga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5M12 16v5M9 18l3 3 3-3"/><rect x="5" y="8" width="14" height="8" rx="2"/></svg>Ścieżki</button><button data-v="slownik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11q3 0 3 3v13H8q-3 0-3-3zM5 17q0-3 3-3h11"/></svg>Słownik</button><button data-v="wiecej"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Więcej</button></nav>
+<nav class="dol" aria-label="Menu"><button data-v="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>Nauka</button><button data-v="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M6 5h6q4 0 4 4v10"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg>Mapa</button><button data-v="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V9q0-3 3-3h6q3 0 3-3"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="4" r="1.5"/><circle cx="11" cy="6" r="1.5"/></svg>Trening</button><button data-v="przypadki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM8 11h8M8 15h6"/></svg>Przypadki</button><button data-v="wiecej"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Więcej</button></nav>
 <dialog id="dlg" aria-labelledby="dn"><button id="dx">Zamknij</button><div id="dt"></div></dialog>
 <link rel="stylesheet" href="app.css">
 <script src="qrcode.js"></script>
@@ -194,6 +206,11 @@ dialog::backdrop{background:#000a}
 <script src="opisy.js"></script>
 <script src="zakres.js"></script>
 <script src="droga.js"></script>
+<script src="nowe.js"></script>
+<script src="przypadki.js"></script>
+<script src="sceny1.js"></script>
+<script src="sceny2.js"></script>
+<script src="sceny3.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

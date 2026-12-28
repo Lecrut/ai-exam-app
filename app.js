@@ -6,7 +6,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 const dzis=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 // STAN: p[linia] = zaliczone przystanki 0–6, r[odruch] = 0–3, q[linia] = rozpoznawanie 0–3, dni = ile treningów danego dnia
-let S={p:{},r:{},q:{},h:{},dni:{},k:0,od:{},f:{},z:{},nd:null};
+let S={p:{},r:{},q:{},h:{},dni:{},k:0,od:{},f:{},z:{},l:{},cp:{},nd:null};
 try{S={...S,...JSON.parse(localStorage.getItem('trener-ml')||'{}')}}catch(e){}
 let ref=null,wait=0;
 const local=()=>{try{localStorage.setItem('trener-ml',JSON.stringify(S))}catch(e){}};
@@ -18,6 +18,8 @@ const same=(a,b)=>['p','r','q','h','dni'].every(f=>{const A=a[f]||{},B=b[f]||{};
 
 // treść
 const QL=[c=>`Jakie klasyczne metody zastosujesz ${c.zd||'do tych danych'}? Omów ich działanie.`,()=>'Jakie klasyczne algorytmy mogą podjąć decyzję? Uzasadnij wybór.',()=>'Jaką architekturę sieci neuronowej zastosujesz? Uzasadnij.',()=>'Które metryki będą najbardziej adekwatne i dlaczego?',()=>'Jakie zagrożenia wiążą się z tymi danymi i co to oznacza po wdrożeniu?',()=>'Zaproponuj kompletną ścieżkę od danych do decyzji. Uzasadnij etapy.',()=>'Czy interpretowalność jest tu istotna? Jakie techniki zastosujesz?',c=>c.k[7][0]==='gt'?'Jak wiarygodnie ocenić model, skoro prawidłowa odpowiedź jest niepewna?':'Czy taki system może działać całkowicie samodzielnie?'];
+const jedno=(c,k)=>{const z=c.x.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/).find(t=>t.includes('[['+k+'|'))||c.x;return `<div class="case"><h3>${c.t}</h3><p>${z.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,a,t)=>a===k?`<mark class="cur">${t}</mark>`:t)}</p></div>`};
+const zwin=h=>`<details class="opisz"><summary>Pokaż opis przypadku</summary>${h}</details>`;
 const caseHtml=(c,cur,all)=>`<div class="case"><h3>${c.t}</h3><p>${c.x.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,k,t)=>k===cur?`<mark class="cur">${t}</mark>`:all?`<mark>${t}</mark>`:t)}</p></div>`;
 const sig=c=>[...c.x.matchAll(/\[\[(\w+)\|(.+?)\]\]/g)].map(m=>m[1]);
 const zd=(l,i,key,c)=>{const b=c&&c.bo[l+'.'+i];return L[l].s[i].o[key][1].replace('{bo}',b?', bo '+b:'')};
@@ -29,7 +31,7 @@ const HK=Object.fromEntries(H.map(h=>[h.k,h])),HR=H.map(h=>[h.k,new RegExp(h.r,'
 function terms(t){const m=[];for(const [k,re] of HR){re.lastIndex=0;let x;while(x=re.exec(t)){if(!x[0]){re.lastIndex++;continue}const a=t[x.index-1],z=t[x.index+x[0].length];if((!a||!/[\p{L}\d-]/u.test(a))&&(!z||!/[\p{L}\d]/u.test(z)))m.push([x.index,x[0],k])}}
  m.sort((a,b)=>a[0]-b[0]||b[1].length-a[1].length);const out=[],was=new Set();let end=0;for(const y of m)if(y[0]>=end){end=y[0]+y[1].length;if(!was.has(y[2])){was.add(y[2]);out.push(y)}}return out}
 const T=t=>{let r='',i=0;for(const [a,x,k] of terms(t)){r+=t.slice(i,a)+`<button class="t" data-t="${k}">${x}</button>`;i=a+x.length}return r+t.slice(i)};
-const CO=a=>{const k=[...new Set(a.flatMap(t=>terms(t).map(x=>x[2])))];return k.length?`<div class="co">Nie znasz? ${k.map(x=>`<button data-t="${x}">${HK[x].n} ?</button>`).join('')}</div>`:''};
+const CO=a=>{const k=[...new Set(a.flatMap(t=>terms(t).map(x=>x[2])))];return k.length?`<details class="nz"><summary>Nie znasz któregoś?</summary><div class="co">${k.map(x=>`<button data-t="${x}">${HK[x].n} ?</button>`).join('')}</div></details>`:''};
 const WHY=(l,i)=>`<button class="why" data-w="${l}.${i}" aria-label="Po co ten krok?">?</button>`;
 let pomoc=false;
 function okno(tytul,pary,rel,ctx){
@@ -65,7 +67,7 @@ function drawStart(){
 
 // silnik treningu
 let q=[],pos=0,log=null,full=null;
-const nextCase=l=>{S.k++;return C[(S.k*3+l)%C.length]};
+const nextCase=l=>{S.k++;return C[(S.k*7+l)%C.length]};
 function sesja(){
  const w=o=>k=>(o[k]||0)+Math.random()*.9;
  const r=Object.keys(R).sort((a,b)=>a0[a]-a0[b]).slice(0,6);
@@ -79,15 +81,19 @@ function runDay(){a0=Object.fromEntries(Object.keys(R).map(k=>[k,(S.r[k]||0)+Mat
 function step(){
  stopClock();$('bar').style.width=pos/q.length*100+'%';$('cnt').textContent=pos<q.length?`${pos+1} z ${q.length}`:'';
  if(pos>=q.length)return koniec();
- const x=q[pos];({r:odruch,q:pytanie,h:haslo,l:linia})[x.t](x);scrollTo(0,0);
+ const x=q[pos];({o:opis,r:odruch,q:pytanie,h:haslo,l:linia})[x.t](x);scrollTo(0,0);
 }
 const next=()=>{pos++;step()};
 const zalicz=(ok,co)=>{log.all++;if(ok)log.ok++;else if(!log.bad.includes(co))log.bad.push(co)};
 
+const poZdaniu=t=>t.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/);
+function opis({c}){const z=poZdaniu(c.x).map(t=>t.replace(/\[\[\w+\|(.+?)\]\]/g,'$1'));let n=1;
+ const r=()=>{$('pole').innerHTML=`<p class="ask">${c.t}</p><div class="zd">${z.slice(0,n).map((t,i)=>`<p class="${i===n-1?'ter':''}">${t}</p>`).join('')}</div><div class="acts"><button class="go" id="zn">${n<z.length?'Dalej':'Mam. Zaczynamy pytania'}</button></div>`;
+  $('zn').onclick=()=>{if(n<z.length){n++;r();$('zn').scrollIntoView({block:'nearest'})}else next()};$('zn').focus({preventScroll:true})};r()}
 function odruch(x){
  const c=x.c||mix(C.filter(c=>sig(c).includes(x.k)))[0];
  const zle=mix(Object.keys(R).filter(k=>k!==x.k&&!sig(c).includes(k)&&!G.some(g=>g.includes(k)&&g.includes(x.k)))).slice(0,2),t0=Date.now();pomoc=false;
- $('pole').innerHTML=caseHtml(c,x.k)+`<p class="ask">Co uruchamia ten fragment?</p><div class="opt">${mix([x.k,...zle]).map(k=>`<button id="o-${k}" data-k="${k}">${R[k][1]}</button>`).join('')}</div>${CO([x.k,...zle].sort().map(k=>R[k][1]))}<div class="fb" id="fb" hidden></div>`;
+ $('pole').innerHTML=jedno(c,x.k)+`<p class="ask">Co uruchamia ten fragment?</p><div class="opt">${mix([x.k,...zle]).map(k=>`<button id="o-${k}" data-k="${k}">${R[k][1]}</button>`).join('')}</div>${CO([x.k,...zle].sort().map(k=>R[k][1]))}<div class="fb" id="fb" hidden></div>`;
  klik(b=>{const ok=b.dataset.k===x.k,fast=!pomoc&&Date.now()-t0<=(x.c?14000:8000);S.r[x.k]=ok?Math.min(3,(S.r[x.k]||0)+(fast?1:0)):0;if(ok&&!fast)log.slow++;zalicz(ok,R[x.k][0]);save();
   return [x.k,(ok?(fast?'Dobrze. ':'Dobrze, ale wolno. '):'')+`${R[x.k][0]} → ${R[x.k][1]}.`]});
 }
@@ -115,7 +121,7 @@ function awans(x,ok){if(ok&&!x.guide)S.p[x.l]=Math.min(6,(S.p[x.l]||0)+1);else i
 // poziom 1: rozwidlenia, odpowiedź rośnie
 function prowadz(x){
  const {l,c}=x,n=l===5?6:L[l].s.length;let i=0,err=0,done=[],zle=[],opt=null;
- $('pole').innerHTML=caseHtml(c,'',x.guide)+head(l,c,'prowadzony')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
+ $('pole').innerHTML=(x.guide?zwin(caseHtml(c,'',1)):caseHtml(c,''))+head(l,c,'prowadzony')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
  const opts=()=>{if(l===5)return mix(L[5].ord.map((_,j)=>j).filter(j=>j>=i)).map(j=>[String(j),L[5].ord[j][0],'']);
   const o=L[l].s[i].o,k=c.k[l][i],pl=mix(Object.keys(o).filter(y=>y!==k&&!c.nie.includes(y))).slice(0,2);return mix([k,...pl]).map(y=>[y,o[y][0],o[y][2]])};
  const draw=()=>{if(!opt&&i<n)opt=opts();const good=l===5?String(i):c.k[l][i];
@@ -163,8 +169,9 @@ async function ocen({l,c},t){
 }
 function koniec(){
  const b=log.bad;S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
- const cale=full&&full.length?`<div class="res"><b>Cała praca</b>${full.map(([l,t])=>`<b style="margin-top:14px">${l+1}. ${L[l].n}</b><p>${t}</p>`).join('')}</div>`:'';
+ const cale=full&&full.length?`<details class="opisz"><summary>Przeczytaj całą pracę</summary><div class="res">${full.map(([l,t])=>`<b style="margin-top:14px">${l+1}. ${L[l].n}</b><p>${t}</p>`).join('')}</div></details>`:'';
  $('pole').innerHTML=`<h2>${log.ok} z ${log.all} dobrze</h2><p style="margin-top:8px">${log.slow?`Dobrze, ale wolno: ${log.slow}. Te odruchy jeszcze wrócą. `:''}${b.length?'Do powtórki:':'Bez pomyłek.'}</p>${b.length?`<ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${cale}<div class="acts"><button class="go" id="jesz">Jeszcze jeden trening</button><button id="wroc">Na początek</button></div>`;
+ const cf=full&&full.length?q.find(x=>x.c)?.c:null;if(cf){S.cp[cf.id]=1;save();if(cf.hacz){$('pole').querySelector('.acts').insertAdjacentHTML('beforebegin',`<div class="res hak"><b>Haczyk komisji</b><p>${cf.hacz[0]}</p><button id="hk">Pokaż odpowiedź</button><p id="ho" hidden>${cf.hacz[1]}</p></div>`);$('hk').onclick=()=>{$('ho').hidden=false;$('hk').hidden=true}}}
  $('jesz').onclick=runDay;$('wroc').onclick=()=>show('dzis');$('jesz').focus({preventScroll:true});scrollTo(0,0);
 }
 
@@ -192,8 +199,8 @@ function drawSch(){
 $('schemat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
  if(b.dataset.s){sl=+b.dataset.s;drawSch();$(id).focus({preventScroll:true})}
  else if(b.dataset.i){przed=[...sw[sl]];sw[sl][+b.dataset.i]=b.dataset.k;drawSch();$(id).focus({preventScroll:true})}});
-$('cp').innerHTML=C.map(c=>`<button id="p-${c.id}" data-c="${c.id}"><b>${c.t}</b>${c.x.replace(/\[\[\w+\|(.+?)\]\]/g,'$1').split('. ')[0]}.</button>`).join('');
-$('cp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=C.find(y=>y.id===b.dataset.c);begin([...sig(c).map(k=>({t:'r',k,c})),...L.map((_,l)=>({t:'l',l,c,guide:true}))],[])};
+const drawCp=()=>$('cp').innerHTML=C.map(c=>`<button id="p-${c.id}" data-c="${c.id}" class="${S.cp[c.id]?'zrob':''}"><b>${c.t}</b>${c.x.replace(/\[\[\w+\|(.+?)\]\]/g,'$1').split('. ')[0]}.</button>`).join('');
+$('cp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=C.find(y=>y.id===b.dataset.c);begin([{t:'o',c},...sig(c).map(k=>({t:'r',k,c})),...L.map((_,l)=>({t:'l',l,c,guide:true}))],[])};
 
 // widoki
 // Co z czego wynika
@@ -212,11 +219,8 @@ function drawDr(){const d=DR[dk],n=dz||d.s.length,last=n===d.s.length;
 $('dp').onclick=e=>{const b=e.target.closest('[data-i]');if(b){dk=+b.dataset.i;dz=0;drawDr()}};
 // POWTÓRKI: S.f[karta] = [poziom 0–4, dzień powtórki, dzień ostatniej odpowiedzi]; dni liczone od 20 grudnia 2026
 const INT=[0,1,3,7,14],dzien=(d=new Date())=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,20))/864e5),EGZ=30;
-const KARTY=[];DR.forEach((d,i)=>d.s.forEach((s,j)=>{const a='h:'+s[0];if(!KARTY.includes(a))KARTY.push(a);if(j<d.s.length-1)KARTY.push('d:'+i+'.'+j)}));H.forEach(h=>{if(!KARTY.includes('h:'+h.k))KARTY.push('h:'+h.k)});
-const nowe=()=>KARTY.filter(k=>!S.f[k]),naDzis=()=>{const t=dzien();return KARTY.filter(k=>S.f[k]&&S.f[k][1]<=t).sort((a,b)=>S.f[a][1]-S.f[b][1]||S.f[a][0]-S.f[b][0])};
-const wzietych=()=>S.nd?.[0]===dzien()?S.nd[1]:0;
-function przydzial(){const zost=EGZ-dzien(),n=nowe().length,w=wzietych();if(zost>0&&zost<=3)return 0;return Math.max(0,Math.min(n,Math.min(30,zost>0?Math.ceil((n+w)/(zost-3)):10)-w))}
-const plan=()=>[...naDzis(),...nowe().slice(0,przydzial())];
+const KARTY=[];DR.forEach((d,i)=>d.s.forEach((s,j)=>{if(!HK[s[0]])throw Error(s[0]);const a='h:'+s[0];if(!KARTY.includes(a))KARTY.push(a);if(j<d.s.length-1)KARTY.push('d:'+i+'.'+j)}));H.forEach(h=>{if(!KARTY.includes('h:'+h.k))KARTY.push('h:'+h.k)});
+const naDzis=()=>{const t=dzien();return KARTY.filter(k=>S.f[k]&&S.f[k][1]<=t).sort((a,b)=>S.f[a][1]-S.f[b][1]||S.f[a][0]-S.f[b][0])},wzietych=()=>S.nd?.[0]===dzien()?S.nd[1]:0;
 const odmiana=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 const karty=n=>`${n} ${odmiana(n,'karta','karty','kart')}`,dniTxt=n=>n===0?'jeszcze dziś':n===1?'jutro':`za ${n} dni`;
 const nazwaK=k=>{if(k[0]==='h')return HK[k.slice(2)].n;const [i,j]=k.slice(2).split('.').map(Number);return dn(DR[i].s[j])+' → '+dn(DR[i].s[j+1])};
@@ -224,81 +228,138 @@ const blad=k=>{S.z[k]=Math.min(7,(S.z[k]||0)+1);if(S.f[k])S.f[k]=[0,dzien(),dzie
 function nowyStan(k,oc,powrot){const f=S.f[k],t=dzien(),b=oc===0?0:oc===1?1:powrot?1:f?Math.min(4,f[0]+1):2;return [b,t+INT[b],t]}
 
 let kol=[],kp=0,odkr=false,wroc=new Set(),wyn=[0,0,0];
-function zacznijKarty(l){kol=l.slice(0,20);kp=0;wroc=new Set();wyn=[0,0,0];if(kol.length){show('karty');karta()}}
+function zacznijKarty(l){kol=l.slice(0,10);kp=0;wroc=new Set();wyn=[0,0,0];if(kol.length){show('karty');karta()}}
 function karta(){
  odkr=false;$('kb').style.width=kp/kol.length*100+'%';$('kc').textContent=kp<kol.length?`${kp+1} z ${kol.length}`:'';
  if(kp>=kol.length)return koniecKart();
  const k=kol[kp];let a,b;
  if(k[0]==='h'){const h=HK[k.slice(2)];
-  a=`<small>${h.g}</small><h2>${h.n}</h2><p class="pyt">Co to jest, po co się tego używa i kiedy zawodzi?</p>`;
-  b=`<p class="gl">${h.c}</p>${[['Po co',h.p],['Kiedy zawodzi',h.o],['Przykład',h.e]].filter(x=>x[1]).map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join('')}<button class="wiecej" data-t="${h.k}">Pełne hasło ze wzorem</button>`}
+  a=`<small>${h.g}</small><h2>${h.n}</h2><p class="pyt">Powiedz jednym zdaniem, co to jest.</p>`;
+  b=`<p class="gl">${h.c}</p>${h.o?`<h3>Zawodzi</h3><p>${zdania(h.o)[0]}</p>`:''}<button class="wiecej" data-t="${h.k}">Więcej i wzór</button>`}
  else{const [i,j]=k.slice(2).split('.').map(Number),d=DR[i],s=d.s[j],n=d.s[j+1];
-  a=`<small>${d.t}</small><h2>${dn(s)}</h2><p>${s[1]}</p><p class="ale"><b>Gdzie zawodzi</b>${s[2]}</p><p class="pyt">Co na to pomoże?</p>`;
-  b=`<h2>${dn(n)}</h2><p>${n[1]}</p><button class="wiecej" data-t="${n[0]}">Pełne hasło</button>`}
+  a=`<small>${d.t}</small><h2>${dn(s)}</h2><p>${s[2]}</p><p class="pyt">Co na to pomoże?</p>`;
+  b=`<p class="gl">${dn(n)}</p><p>${zdania(n[1])[0]}</p><button class="wiecej" data-t="${n[0]}">Więcej i wzór</button>`}
  $('kk').innerHTML=`<div class="karta">${a}</div><div class="karta tyl" id="kt" hidden>${b}</div>`;
  $('ka').innerHTML='<button class="go" id="kod">Pokaż odpowiedź</button>';$('kod').onclick=odkryj;$('kod').focus({preventScroll:true});scrollTo(0,0);
 }
 function odkryj(){if(odkr)return;odkr=true;const k=kol[kp],p=wroc.has(k);$('kt').hidden=false;
  $('ka').innerHTML=['Nie wiem','Prawie','Umiem'].map((t,i)=>`<button data-oc="${i}" class="oc${i}">${t}<small>${i?dniTxt(nowyStan(k,i,p)[1]-dzien()):'za chwilę'}</small></button>`).join('');
  $('kt').scrollIntoView({block:'nearest'})}
-function ocenKarte(i){const k=kol[kp],p=wroc.has(k);if(!S.f[k])S.nd=[dzien(),wzietych()+1];
+function ocenKarte(i){const k=kol[kp],p=wroc.has(k);
  S.f[k]=nowyStan(k,i,p);if(!p)wyn[i]++;if(i===0){S.z[k]=Math.min(7,(S.z[k]||0)+1);wroc.add(k);kol.splice(Math.min(kol.length,kp+5),0,k)}else if(i===2&&S.z[k]&&!p)S.z[k]--;
  save();kp++;karta()}
 $('ka').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(b)ocenKarte(+b.dataset.oc)});
 addEventListener('keydown',e=>{if($('karty').hidden||$('dlg').open||kp>=kol.length||e.ctrlKey||e.metaKey||e.altKey)return;if(!odkr&&(e.key===' '||e.key==='Enter')){e.preventDefault();odkryj()}else if(odkr&&'123'.includes(e.key)&&!e.repeat)ocenKarte(+e.key-1)});
-function koniecKart(){S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();const z=plan().length;
+function koniecKart(){S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();const z=naDzis().length;
  $('kk').innerHTML=`<h2>${z?'Seria zrobiona':'Na dziś wszystko'}</h2><p style="margin-top:8px">Umiesz: ${wyn[2]}. Prawie: ${wyn[1]}. Do powtórki: ${wyn[0]}.</p>${wroc.size?`<h3 style="margin-top:20px">Wróci najszybciej</h3><ul>${[...wroc].map(k=>`<li>${nazwaK(k)}</li>`).join('')}</ul>`:''}`;
  $('ka').innerHTML=`${z?`<button class="go" id="kd">Dalej, zostało: ${z}</button>`:''}<button id="kw"${z?'':' class="go"'}>Gotowe</button>`;
- if(z)$('kd').onclick=()=>zacznijKarty(plan());$('kw').onclick=()=>show('dzis');scrollTo(0,0)}
+ if(z)$('kd').onclick=()=>zacznijKarty(naDzis());$('kw').onclick=()=>show('dzis');scrollTo(0,0)}
 $('kq').onclick=()=>show('dzis');
 
 // DZIŚ
 let instal=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;if(!$('dzis').hidden)drawDzis()});
 const apka=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-function seria(){let n=0;const d=new Date(),kl=()=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!S.dni[kl()])d.setDate(d.getDate()-1);while(S.dni[kl()]){n++;d.setDate(d.getDate()-1)}return n}
-function drawDzis(){
- const t=dzien(),n=EGZ-t,l=plan(),pow=naDzis().length,umie=KARTY.filter(k=>S.f[k]?.[0]>=3).length,ucz=KARTY.filter(k=>S.f[k]).length-umie,s=seria(),fin=n>0&&n<=3;
- const sl=Object.entries(S.z).filter(([k,v])=>v>0&&KARTY.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,5);
- $('dd').textContent=n>1?`${n} dni do egzaminu`:n===1?'Egzamin jest jutro':n===0?'Egzamin jest dziś. Powodzenia!':'Powtórki na dziś';
- $('dg0').innerHTML=l.length?`<div><b class="ile">${karty(l.length)}</b><p>${[pow?`${pow} do powtórki`:'',l.length-pow?`${l.length-pow} ${odmiana(l.length-pow,'nowa','nowe','nowych')}`:''].filter(Boolean).join(', ')}. Około ${Math.max(1,Math.round(l.length*12/60))} min.</p></div><button class="go" id="dr1">Zacznij powtórki</button>`
-  :`<div><b class="ile">Karty na dziś zrobione</b><p>${fin?'Ostatnie dni są na całe przypadki. Nowych kart już nie dokładam.':'Teraz najlepiej zrobić trening ścieżek.'}</p></div>${nowe().length&&!fin?'<button id="dr2">Dodaj 10 nowych</button>':''}`;
- if($('dr1'))$('dr1').onclick=()=>zacznijKarty(plan());if($('dr2'))$('dr2').onclick=()=>zacznijKarty(nowe().slice(0,10));
- $('dp0').innerHTML=`<div class="pas" role="img" aria-label="Umiesz ${umie}, uczysz się ${ucz}, wszystkich kart ${KARTY.length}"><i style="width:${umie/KARTY.length*100}%"></i><i class="u" style="width:${ucz/KARTY.length*100}%"></i></div><p>Umiesz ${umie}, uczysz się ${ucz}, nowe ${KARTY.length-umie-ucz}.${s>1?` Dni z rzędu: ${s}.`:''}</p>`;
- $('ds').innerHTML=sl.length?`<h2>Najczęściej mylisz</h2><div class="sla">${sl.map(([k])=>`<button ${k[0]==='h'?`data-t="${k.slice(2)}"`:`data-dr="${k.slice(2).split('.')[0]}"`}>${nazwaK(k)}</button>`).join('')}</div><button id="dz1">Powtórz te karty</button>`:'';
- if($('dz1'))$('dz1').onclick=()=>zacznijKarty(sl.map(x=>x[0]));
- $('di').innerHTML=apka()?'':instal?'<h2>Zainstaluj aplikację</h2><p>Będzie miała własną ikonę i zadziała bez internetu.</p><button class="go" id="ins">Zainstaluj</button>':ios?'<h2>Dodaj do ekranu</h2><p>W Safari stuknij Udostępnij, a potem „Do ekranu początkowego”. Zrób to przed pierwszą nauką, bo aplikacja na iPhonie ma osobną pamięć niż Safari.</p>':'';
- if($('ins'))$('ins').onclick=async()=>{instal.prompt();await instal.userChoice;instal=null;drawDzis()};
+$('dt3').onclick=()=>show('przypadki');
+
+// LEKCJE: jeden ekran, jedno zdanie, jeden obrazek
+const NS='http://www.w3.org/2000/svg',wolno=matchMedia('(prefers-reduced-motion:reduce)').matches;
+class Scena{
+ constructor(svg){this.s=svg;this.m=new Map;this.a=0}
+ pokaz(els,ms=650){const cel=new Map(els.map(e=>[e.i,e])),ruch=[];
+  for(const [i,o] of this.m)if(!cel.has(i))ruch.push({o,do:{...o.v,op:0},koniec:()=>{o.n.remove();this.m.delete(i)}});
+  for(const e of cel.values()){let o=this.m.get(e.i);const ten=e.k==='path';
+   if(o&&(o.k!==e.k||ten&&o.v.q.length!==e.q.length)){o.n.remove();this.m.delete(e.i);o=null}
+   const v=ten?{q:e.q,w:e.w,op:e.o}:{...e.n,op:e.o,...(e.k==='line'?{w:e.w}:{})};
+   if(!o){o={n:document.createElementNS(NS,e.k),k:e.k,v:{...v,op:0}};this.m.set(e.i,o)}
+   this.s.append(o.n);const st=o.n.style,kol=`var(--s${e.f})`;
+   if(e.k==='line'||ten&&!e.wy){st.stroke=kol;st.fill='none'}else{st.fill=kol;if(ten){st.stroke=kol}}
+   if(e.d)o.n.setAttribute('stroke-dasharray',e.d);else o.n.removeAttribute('stroke-dasharray');
+   if(e.k==='text'){o.n.textContent=e.s;o.n.setAttribute('text-anchor',e.a)}ruch.push({o,do:v})}
+  cancelAnimationFrame(this.a);for(const r of ruch)r.od=r.o.v;const t0=performance.now(),mi=(a,b,x)=>a+(b-a)*x;
+  const kl=()=>{const u=ms?Math.min(1,(performance.now()-t0)/ms):1,x=u<.5?4*u**3:1-(-2*u+2)**3/2;
+   for(const r of ruch){const v={};for(const k in r.do){const a=r.od[k],b=r.do[k];v[k]=k==='q'?b.map((p,j)=>[mi(a[j][0],p[0],x),mi(a[j][1],p[1],x)]):mi(a??b,b,x)}r.o.v=v;rysuj(r.o)}
+   if(u<1)this.a=requestAnimationFrame(kl);else for(const r of ruch)r.koniec?.()};kl()}
+ czysc(){cancelAnimationFrame(this.a);this.m.clear();this.s.replaceChildren()}
 }
-$('ds').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(b){dk=+b.dataset.dr;dz=0;show('droga')}});
-$('dt1').onclick=runDay;$('dt3').onclick=()=>show('przypadki');
+function rysuj({n,k,v}){n.setAttribute('opacity',v.op.toFixed(3));if(k==='path'){n.setAttribute('d','M'+v.q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));n.setAttribute('stroke-width',v.w)}else for(const a in v)if(a!=='op'&&a!=='ob')n.setAttribute(a==='w'?'stroke-width':a,v[a].toFixed(2))}
+const KOL=['Metryki','Gdy wynikiem','Klasyfikacja','Dlaczego wygrały','Jak nauczyć','Znaleźć obiekt','Tekst i ciągi','LLM-y','Jak ocenić model','Etykietowanie','Co się psuje','Dlaczego model','Statystyka','Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk','Grupowanie','Jak ścisnąć','Autoenkodery','Tworzenie nowych','Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy','Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4'].map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0);
+const LEK=KOL.flatMap(i=>DR[i].s.map((_,j)=>[i,j])),lid=([i,j])=>i+'.'+j,byla=x=>!!S.l[lid(x)],nastL=()=>LEK.find(x=>!byla(x)),nazL=([i,j])=>dn(DR[i].s[j]);
+const scenaL=([i,j])=>{const s=DR[i].s[j];return s[3]?SC[s[3]]:SC[s[0]]};
+const zdania=t=>String(t).split(/(?<=[.?!”])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„])/).filter(Boolean);
+const przyst=([i,j])=>{const d=DR[i].s,a=Math.max(0,Math.min(j-1,d.length-3)),q=d.slice(a,a+3);return [{i:'l',k:'line',n:{x1:50,y1:100,x2:270,y2:100},f:'y',w:9,o:1},...q.flatMap((s,k)=>{const x=q.length<2?160:50+k*220/(q.length-1),t=a+k===j;return [{i:'c'+k,k:'circle',n:{cx:x,cy:100,r:t?17:10},f:t?'a':a+k<j?'g':'n',o:1}]}),{i:'t',k:'text',n:{x:160,y:52,'font-size':19},f:'k',o:1,s:dn(d[j]).length>34?dn(d[j]).slice(0,33)+'…':dn(d[j]),a:'middle'}]};
+let le=null,ek=0,ekr=[],scn=null,lblad=0;
+function lekcja(x){le=x;ek=0;lblad=0;const s=DR[x[0]].s[x[1]],sc=scenaL(x);
+ ekr=(sc?sc.map(f=>({t:f[0],e:f[1],s:f[2]})):zdania(s[1]).map(t=>({t,e:przyst(x)})));const ost=ekr.at(-1);
+ if(s[2])ekr.push({t:s[2],e:typeof ost.e==='function'?ost.e(ost.s[3]):ost.e,z:1});ekr.push({p:1});
+ show('lekcja');scn=scn||new Scena($('ls'));scn.czysc();$('ln').textContent=nazL(x);ekran()}
+function ekran(){const x=ekr[ek],n=ekr.length;$('lk').innerHTML=ekr.map((_,i)=>`<i class="${i<ek?'b':i===ek?'ter':''}"></i>`).join('');$('lk').setAttribute('aria-label',`Ekran ${ek+1} z ${n}`);
+ $('lw').disabled=!ek;$('lsl').hidden=!x.s;$('lq').hidden=true;$('lp').parentNode.hidden=!!x.p;$('lg').hidden=false;$('ls').toggleAttribute('hidden',!!x.p);$('lz').hidden=!x.z;
+ if(x.p)return pytL();
+ $('lp').textContent=x.t;const f=typeof x.e==='function';
+ if(x.s){const r=$('lr');[r.min,r.max,r.step]=x.s;r.value=x.s[3];$('lrt').textContent=x.s[4];r.oninput=()=>scn.pokaz(x.e(+r.value),0)}
+ scn.pokaz(f?x.e(x.s[3]):x.e,wolno?0:650);scrollTo(0,0)}
+function pytL(){const [i,j]=le,d=DR[i],s=d.s[j],h=HK[s[0]],zaw=!!s[3]||j%2===1&&!!s[2];let op;
+ if(zaw)op=[s[2],...mix([...d.s,...DR[(i+1)%DR.length].s].filter(y=>y[2]&&y[0]!==s[0]&&y[2]!==s[2])).slice(0,2).map(y=>y[2])];
+ else op=[h.c,...mix(H.filter(y=>y.k!==h.k&&y.g===h.g&&!h.z.includes(y.k))).concat(mix(H.filter(y=>y.g!==h.g))).slice(0,2).map(y=>y.c)];
+ $('lg').hidden=true;$('lq').hidden=false;$('lq').innerHTML=`<p class="ask">${zaw?(j===d.s.length-1?`O czym pamiętać przy: ${dn(s)}?`:`Gdzie zawodzi: ${dn(s)}?`):`Co pasuje do: ${dn(s)}?`}</p><div class="opt">${mix(op).map(o=>`<button data-ok="${o===op[0]?1:0}">${zaw?zdania(o)[0]:o}</button>`).join('')}</div><p id="lo" aria-live="polite"></p>`;
+ $('lq').querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.ok==='0'){lblad++;b.disabled=true;b.classList.add('bad');$('lo').textContent='To opis czegoś innego. Spróbuj jeszcze raz.';return}b.classList.add('good');for(const y of $('lq').querySelectorAll('.opt button'))y.disabled=true;konL()};scrollTo(0,0)}
+function konL(){const [i,j]=le,s=DR[i].s[j],t=dzien(),nowa=!byla(le);
+ for(const k of ['h:'+s[0],...(j<DR[i].s.length-1?['d:'+i+'.'+j]:[])])if(!S.f[k])S.f[k]=[1,t+1,t];
+ if(nowa){S.nd=[t,wzietych()+1];S.l[lid(le)]=1}S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
+ const m=LEK.findIndex(y=>y[0]===i&&y[1]===j),n=LEK.slice(m+1).find(y=>!byla(y))||nastL();
+ $('lo').innerHTML=`<b>Dobrze!</b> ${n&&n[0]===i&&n[1]===j+1?'Na ten kłopot odpowiada następna lekcja.':'Ta lekcja wróci jutro w powtórkach.'}`;
+ $('lo').insertAdjacentHTML('afterend',`<div class="acts">${n?`<button class="go" id="ld">Dalej: ${nazL(n)}</button>`:''}<button id="lh">Na dziś starczy</button></div>`);if(n){$('ld').onclick=()=>lekcja(n);$('ld').focus({preventScroll:true})}$('lh').onclick=()=>show('dzis')}
+$('ld0').onclick=()=>{if(ek<ekr.length-1){ek++;ekran()}};$('lw').onclick=()=>{if(ek){ek--;ekran()}};$('lx').onclick=()=>show('dzis');$('li').onclick=()=>pojecie(DR[le[0]].s[le[1]][0]);
+addEventListener('keydown',e=>{if($('lekcja').hidden||$('dlg').open||e.target.id==='lr')return;if(e.key==='ArrowRight'&&!ekr[ek].p){ek++;ekran()}if(e.key==='ArrowLeft'&&ek){ek--;ekran()}});
+
+// MAPA działów
+let otw=-1;
+function drawMapa(){const n=nastL();if(otw<0&&n)otw=n[0];$('mp').innerHTML=KOL.map(i=>{const d=DR[i],q=d.s.map((_,j)=>byla([i,j])),b=q.filter(Boolean).length;return `<div class="dz${b===q.length?' gotowe':''}"><button class="dzn" data-dz="${i}" aria-expanded="${i===otw}"><b>${d.t}</b><span class="kr" aria-hidden="true">${q.map(x=>`<i class="${x?'b':''}"></i>`).join('')}</span><small>${b} z ${q.length}</small></button>${i===otw?`<div class="dzl">${d.s.map((s,j)=>`<button data-le="${i}.${j}" class="${q[j]?'b':n&&n[0]===i&&n[1]===j?'ter':''}">${dn(s)}</button>`).join('')}</div>`:''}</div>`}).join('')}
+$('mp').onclick=e=>{const a=e.target.closest('[data-dz]'),b=e.target.closest('[data-le]');if(a){const i=+a.dataset.dz;otw=otw===i?-2:i;drawMapa();$('mp').querySelector(`[data-dz="${i}"]`).focus({preventScroll:true})}if(b)lekcja(b.dataset.le.split('.').map(Number))};
+
+// NAUKA: zawsze jedna rzecz do zrobienia teraz
+const celL=()=>{const z=LEK.filter(x=>!byla(x)).length,w=wzietych(),d=EGZ-dzien();return d>0&&d<=3?w:Math.min(12,z+w,Math.ceil((z+w)/Math.max(1,d>0?d-3:20)))};
+function drawDzis(){const n=EGZ-dzien(),pow=naDzis().length,c=celL(),w=wzietych(),x=nastL(),zl=LEK.filter(byla).length,fin=n>0&&n<=3;
+ $('dd').textContent=n>1?`${n} dni do egzaminu`:n===1?'Egzamin jest jutro':n===0?'Egzamin jest dziś. Powodzenia!':'Nauka na dziś';
+ const T1=pow?['Najpierw powtórki',karty(pow),`Około ${Math.max(1,Math.round(pow/6))} min`,'Zacznij',()=>zacznijKarty(naDzis())]:w<c&&x?[DR[x[0]].t,nazL(x),'Około 1 min','Zacznij lekcję',()=>lekcja(x)]:fin||!x?['Ostatnie dni','Całe przypadki','Nowych lekcji już nie ma w planie','Wybierz przypadek',()=>show('przypadki')]:['Na dziś zrobione','Brawo!',`Następna lekcja: ${nazL(x)}`,'Jeszcze jedna lekcja',()=>lekcja(x)];
+ $('dg0').innerHTML=`<small>${T1[0]}</small><b class="ile">${T1[1]}</b><p>${T1[2]}</p><button class="go" id="dr1">${T1[3]}</button>`;$('dr1').onclick=T1[4];
+ $('dp0').innerHTML=`<div class="dzien"><span class="${pow?'':'b'}">Powtórki<b>${pow?pow:'✓'}</b></span><span class="${w>=c?'b':''}">Lekcje dziś<b>${w>=c?'✓':w+' z '+c}</b></span><span>Wszystkie lekcje<b>${zl} z ${LEK.length}</b></span></div>`;
+ const sl=Object.entries(S.z).filter(([k,v])=>v>0&&KARTY.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('ds').innerHTML=sl.length?`<h2>Najczęściej mylisz</h2><div class="sla">${sl.map(([k])=>`<button data-sl="${k}">${nazwaK(k)}</button>`).join('')}</div>`:'';
+ $('di').innerHTML=apka()?'':instal?'<h2>Zainstaluj aplikację</h2><p>Będzie miała własną ikonę i zadziała bez internetu.</p><button class="go" id="ins">Zainstaluj</button>':ios?'<h2>Dodaj do ekranu</h2><p>W Safari stuknij Udostępnij, a potem „Do ekranu początkowego”. Zrób to przed nauką, bo aplikacja ma osobną pamięć niż Safari.</p>':'';
+ if($('ins'))$('ins').onclick=async()=>{instal.prompt();await instal.userChoice;instal=null;drawDzis()}}
+$('ds').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;const k=b.dataset.sl;if(k[0]==='d')lekcja(k.slice(2).split('.').map(Number));else lekcja(LEK.find(([i,j])=>DR[i].s[j][0]===k.slice(2)))});
 
 // PRZENOSZENIE POSTĘPÓW: krótki kod w linku i QR, bez serwera
 const AL='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',zn=n=>AL[Math.max(0,Math.min(63,Math.round(n)||0))],HKL=H.map(h=>h.k),RKL=Object.keys(R);
-const podpis=(()=>{let h=7;for(const c of KARTY.join()+HKL.join()+RKL.join())h=(h*31+c.charCodeAt(0))>>>0;return zn(h&63)+zn(h>>6&63)+zn(h>>12&63)})();
+const podpis=(()=>{let h=7;for(const c of KARTY.join()+HKL.join()+RKL.join()+LEK.join())h=(h*31+c.charCodeAt(0))>>>0;return zn(h&63)+zn(h>>6&63)+zn(h>>12&63)})();
 function koduj(){let k='',pu=0;const fl=()=>{while(pu){const n=Math.min(63,pu);k+='~'+zn(n);pu-=n}};
  for(const x of KARTY){const f=S.f[x];if(!f){pu++;continue}fl();k+=zn(f[0]+8*(S.z[x]||0))+zn(f[2])}fl();
  let h='';for(let i=0;i<HKL.length;i+=3)h+=zn([0,1,2].reduce((a,j)=>a+(S.h[HKL[i+j]]||0)*4**j,0));
- return [podpis,k,h,L.map((_,i)=>zn(S.p[i]||0)).join('')+L.map((_,i)=>zn(S.q[i]||0)).join('')+RKL.map(r=>zn(S.r[r]||0)).join(''),S.nd?zn(S.nd[0])+zn(S.nd[1]):''].join('.')}
-function dekoduj(t){const m=String(t).trim().match(/(?:p=)?([\w~.-]+)\s*$/),c=m?m[1].split('.'):[];if(c.length!==5)throw Error('To nie wygląda na kod postępów. Skopiuj go jeszcze raz w całości.');
+ return [podpis,k,h,L.map((_,i)=>zn(S.p[i]||0)).join('')+L.map((_,i)=>zn(S.q[i]||0)).join('')+RKL.map(r=>zn(S.r[r]||0)).join(''),S.nd?zn(S.nd[0])+zn(S.nd[1]):'',Array.from({length:Math.ceil(LEK.length/6)},(_,i)=>zn([0,1,2,3,4,5].reduce((a,j)=>a+(LEK[i*6+j]&&byla(LEK[i*6+j])?1<<j:0),0))).join('')].join('.')}
+const strum=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+async function spakuj(t){if(!window.CompressionStream)return t;const b=await strum(new TextEncoder().encode(t),new CompressionStream('deflate-raw'));return 'z'+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+async function rozpakuj(t){const m=String(t).trim().match(/(?:p=)?([\w~.-]+)\s*$/),k=m?m[1]:'';if(k.includes('.')||k[0]!=='z')return k;try{const b=Uint8Array.from(atob(k.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return new TextDecoder().decode(await strum(b,new DecompressionStream('deflate-raw')))}catch(e){throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.')}}
+function dekoduj(t){const c=t.split('.');if(c.length!==6)throw Error('To nie wygląda na kod postępów. Skopiuj go jeszcze raz w całości.');
  if(c[0]!==podpis)throw Error('Ten kod jest z innej wersji aplikacji. Otwórz ją na obu urządzeniach z internetem, odśwież i spróbuj ponownie.');
- const v=x=>AL.indexOf(x),o={f:{},z:{},h:{},p:{},q:{},r:{}},zle=()=>{throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.')};let i=0,n=0;
+ const v=x=>AL.indexOf(x),o={f:{},z:{},h:{},p:{},q:{},r:{},l:{}},zle=()=>{throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.')};let i=0,n=0;
  while(i<c[1].length){if(c[1][i]==='~'){n+=v(c[1][i+1]||'');i+=2;continue}const x=c[1].slice(i,i+2);if(x.length<2||n>=KARTY.length)zle();const a=v(x[0]),w=Math.min(4,a&7),l=v(x[1]);o.f[KARTY[n]]=[w,l+INT[w],l];if(a>>3)o.z[KARTY[n]]=a>>3;n++;i+=2}
  if(n!==KARTY.length||c[2].length!==Math.ceil(HKL.length/3)||c[3].length!==L.length*2+RKL.length)zle();
  HKL.forEach((k,j)=>{const w=v(c[2][j/3|0])>>2*(j%3)&3;if(w)o.h[k]=w});L.forEach((_,j)=>{o.p[j]=Math.min(6,v(c[3][j]));o.q[j]=Math.min(3,v(c[3][L.length+j]))});RKL.forEach((k,j)=>{o.r[k]=Math.min(3,v(c[3][2*L.length+j]))});
- if(c[4].length===2)o.nd=[v(c[4][0]),v(c[4][1])];return o}
+ LEK.forEach((x,j)=>{if(v(c[5][j/6|0])>>j%6&1)o.l[lid(x)]=1});if(c[4].length===2)o.nd=[v(c[4][0]),v(c[4][1])];return o}
 const licz=(x,m)=>Number.isFinite(+x)?Math.max(0,Math.min(m,Math.round(+x))):0;
 // nowsza odpowiedź wygrywa, reszta liczników bierze większą wartość
 function polacz(o){let n=0;for(const k of KARTY){const a=o.f?.[k],b=S.f[k];if(!Array.isArray(a))continue;const c=[licz(a[0],4),licz(a[1],999),licz(a[2],999)];if(!b||c[2]>b[2]||c[2]===b[2]&&c[0]>b[0]){S.f[k]=c;const w=licz(o.z?.[k]||0,7);if(w)S.z[k]=w;else delete S.z[k];n++}}
- const mx=(f,ks,m)=>{for(const k of ks){const w=licz(o[f]?.[k]||0,m);if(w>(S[f][k]||0))S[f][k]=w}};mx('h',HKL,3);mx('p',L.keys(),6);mx('q',L.keys(),3);mx('r',RKL,3);mx('dni',Object.keys(o.dni||{}).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)),99);
+ const mx=(f,ks,m)=>{for(const k of ks){const w=licz(o[f]?.[k]||0,m);if(w>(S[f][k]||0))S[f][k]=w}};mx('h',HKL,3);mx('p',L.keys(),6);mx('q',L.keys(),3);mx('r',RKL,3);for(const x of LEK)if(o.l?.[lid(x)])S.l[lid(x)]=1;mx('dni',Object.keys(o.dni||{}).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)),99);
  if(Array.isArray(o.nd)&&+o.nd[0]===dzien())S.nd=[dzien(),Math.max(wzietych(),licz(o.nd[1],99))];save();return n}
 let czeka='';
-function drawPostep(){const url=location.href.split('#')[0]+'#p='+koduj(),ile=Object.keys(S.f).length;
+async function drawPostep(){const url=location.href.split('#')[0]+'#p='+await spakuj(koduj()),ile=Object.keys(S.f).length;
  $('pw').hidden=!czeka;$('pi1').textContent=ile?`Na tym urządzeniu: ${karty(ile)} w nauce.`:'Na tym urządzeniu nie ma jeszcze kart w nauce.';
  try{const q=qrcode(0,'L');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){$('qr').textContent='Za dużo danych na kod QR. Użyj linku.'}
  $('pl').onclick=async()=>{if(navigator.share)try{await navigator.share({title:'Moje postępy',url});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);$('pm').textContent='Link skopiowany. Wyślij go sobie i otwórz na drugim urządzeniu.'}catch(e){$('pt').value=url;$('pt').select();$('pm').textContent='Skopiuj link z pola poniżej.'}}}
-const wczytaj=t=>{try{const n=polacz(typeof t==='string'?dekoduj(t):t);czeka='';drawPostep();$('pt').value='';$('pm').textContent=n?`Wczytane. Zaktualizowano: ${karty(n)}.`:'Wczytane. Tutaj wszystko było już aktualne.'}catch(e){$('pm').textContent=e.message}$('pm').scrollIntoView({block:'center'})};
+const wczytaj=async t=>{try{const n=polacz(typeof t==='string'?dekoduj(await rozpakuj(t)):t);czeka='';drawPostep();$('pt').value='';$('pm').textContent=n?`Wczytane. Zaktualizowano: ${karty(n)}.`:'Wczytane. Tutaj wszystko było już aktualne.'}catch(e){$('pm').textContent=e.message}$('pm').scrollIntoView({block:'center'})};
 $('pb').onclick=()=>wczytaj($('pt').value);$('py').onclick=()=>wczytaj(czeka);
 $('pk').onclick=async()=>{try{await navigator.clipboard.writeText(czeka);$('pm').textContent='Kod skopiowany. Otwórz aplikację z ekranu telefonu, wejdź w Postępy i wklej go.'}catch(e){$('pt').value=czeka;$('pt').select()}};
 $('ps').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({trener:1,...S})],{type:'application/json'}));a.href=u;a.download='trener-postepy-'+dzis()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3)};
@@ -306,17 +367,16 @@ $('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-const V=['dzis','start','schemat','przypadki','droga','slownik','postep'],GL={schemat:'wiecej',przypadki:'wiecej',postep:'wiecej'};
-function show(v){stopClock();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','wiecej'])$(x).hidden=x!==v;for(const x of V)$('v-'+x).setAttribute('aria-pressed',x===v);
- document.body.classList.toggle('skup',v==='gra'||v==='karty');for(const b of document.querySelectorAll('.dol button'))b.dataset.v===(GL[v]||v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
- ({dzis:drawDzis,start:drawStart,schemat:drawSch,droga:drawDr,slownik:drawSl,postep:drawPostep})[v]?.();if(v!=='gra'&&v!=='karty')history.replaceState(null,'','#'+v);scrollTo(0,0)}
+const V=['dzis','mapa','start','schemat','przypadki','droga','slownik','postep','wiecej'],GL={schemat:'wiecej',droga:'wiecej',postep:'wiecej',slownik:'wiecej'};
+function show(v){stopClock();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
+ document.body.classList.toggle('skup',v==='gra'||v==='karty'||v==='lekcja');for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(GL[v]||v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ ({dzis:drawDzis,mapa:drawMapa,przypadki:drawCp,start:drawStart,schemat:drawSch,droga:drawDr,slownik:drawSl,postep:drawPostep})[v]?.();if(!['gra','karty','lekcja'].includes(v))history.replaceState(null,'','#'+v);scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
 $('dpw').onchange=e=>{dk=+e.target.value;dz=0;drawDr()};$('przw').onchange=e=>{prz=e.target.value;drawSl()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dzis').hidden)drawDzis()});
-for(const x of V)$('v-'+x).onclick=()=>show(x);
 $('run').onclick=runDay;$('quit').onclick=()=>show('start');
 $('lines').onclick=e=>{const b=e.target.closest('[data-l]');if(b){const l=+b.dataset.l;begin([{t:'l',l,c:nextCase(l)}])}};
-const route=()=>{const h=location.hash.slice(1);if(h.startsWith('p=')){czeka=h.slice(2);show('postep')}else show(V.includes(h)||h==='wiecej'?h:'dzis')};
+const route=()=>{const h=location.hash.slice(1);if(h.startsWith('p=')){czeka=h.slice(2);show('postep')}else show(V.includes(h)?h:'dzis')};
 addEventListener('hashchange',route);route();
 $('sync').textContent='Postępy zapisują się na tym urządzeniu.';
 
