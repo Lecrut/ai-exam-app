@@ -90,3 +90,5 @@ header .row{max-width:1080px;margin-inline:auto}
 body.skup header{display:none}nav button[aria-current=page]{background:#fff;color:#12141c}.dol button[aria-current=page]{background:var(--panel);color:var(--ink)}
 #karty .top,#ka,#kk{width:100%}.slowa{flex:1}.nz{margin-top:14px;text-align:center}.nz summary{cursor:pointer;font-weight:600;color:var(--soft);padding:8px}.nz .co{justify-content:center}#pl{margin-top:14px}#postep h2+p{margin-top:6px}
 #lq{margin-block:auto!important;padding-block:12px}
+#mot{background:#ffffff26;color:#fff;width:46px;padding:0;display:grid;place-items:center;order:3}#mot svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mot .sl,#mot.noc .ks{display:none}#mot.noc .sl{display:block}
+header h1{flex:1}@media(max-width:700px){header .row{position:relative;min-height:40px}header h1{text-align:center}#mot{position:absolute;right:0;top:0;width:44px;min-height:40px;background:none}}

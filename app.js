@@ -367,6 +367,11 @@ $('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+// MOTYW: domyślnie jak w telefonie, po kliknięciu zapamiętany
+{const sys=matchMedia('(prefers-color-scheme:dark)'),D=document.documentElement,ciemny=()=>(D.dataset.theme||(sys.matches?'dark':'light'))==='dark';
+const ust=()=>{const c=ciemny();$('mot').setAttribute('aria-label',c?'Włącz jasny wygląd':'Włącz ciemny wygląd');$('mot').title=$('mot').getAttribute('aria-label');$('mot').classList.toggle('noc',c);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=c?'#17286f':'#1238c9'};
+$('mot').onclick=()=>{D.dataset.theme=ciemny()?'light':'dark';try{localStorage.setItem('trener-motyw',D.dataset.theme)}catch(e){}ust()};sys.addEventListener('change',ust);ust()}
+
 const V=['dzis','mapa','start','schemat','przypadki','droga','slownik','postep','wiecej'],GL={schemat:'wiecej',droga:'wiecej',postep:'wiecej',slownik:'wiecej'};
 function show(v){stopClock();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
  document.body.classList.toggle('skup',v==='gra'||v==='karty'||v==='lekcja');for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(GL[v]||v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');

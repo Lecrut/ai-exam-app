@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trener"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="i/192.png"><link rel="apple-touch-icon" href="i/180.png">
 <title>Trener uczenia maszynowego</title>
+<script>try{const m=localStorage.getItem("trener-motyw");if(m)document.documentElement.dataset.theme=m}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1016);--ink:light-dark(#12141c,#f1f3f8);--soft:light-dark(#535968,#b3bacb);--band:light-dark(#1238c9,#17286f);--panel:light-dark(#eef0f4,#1c202b);--line:light-dark(#b9bfcc,#454c5e);--mark:light-dark(#ffe14d,#6a5600);--ok:light-dark(#12692b,#7fdc97);--no:light-dark(#b3141c,#ff9a9a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,7 +34,7 @@ nav button{background:#ffffff26;color:#fff}nav button[aria-pressed=true]{backgro
 header :focus-visible{outline-color:#fff}
 </style>
 <header class="band">
-  <div class="row"><h1>Trener ścieżek</h1>
+  <div class="row"><button id="mot"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ks" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><g class="sl"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg></button><h1>Trener ścieżek</h1>
   <nav aria-label="Widok"><button data-v="dzis">Nauka</button><button data-v="mapa">Mapa</button><button data-v="start">Trening</button><button data-v="przypadki">Przypadki</button><button data-v="wiecej">Więcej</button></nav></div>
 </header>
 
