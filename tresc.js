@@ -1,0 +1,296 @@
+// ODRUCHY: [co widzisz w opisie, co robisz]. G: pary zbyt podobne, żeby stać obok siebie w pytaniu.
+const R={
+klasa:['Pada pytanie „która kategoria?”','Klasyfikacja: ResNet lub model na cechach, precision i recall'],
+ramka:['Trzeba wskazać miejsce i liczbę sztuk','Detekcja: YOLO, mAP i IoU'],
+maska:['Liczy się powierzchnia lub kształt','Segmentacja: U-Net, Dice'],
+liczba:['Wynikiem jest liczba lub prognoza','Regresja: MAE, RMSE, porównanie z prostym baseline’em'],
+malo:['Mało opisanych przykładów','Transfer learning i augmentacja, w klasyce SVM'],
+rzadka:['Problem zdarza się bardzo rzadko','PR-AUC zamiast accuracy, wagi klas lub uczenie na normie'],
+jedno:['Dane z jednego miejsca','Przesunięcie domeny: test na miejscu spoza treningu'],
+ekspert:['Eksperci się nie zgadzają','Niepewne etykiety: kilku oceniających i kappa'],
+edge:['Działa w terenie, bez internetu','Lekki model, kwantyzacja i ponowny pomiar jakości'],
+czas:['Ułamek sekundy na decyzję','Model jednoetapowy lub kaskada, mierz czas odpowiedzi'],
+fn:['Przeoczenie jest groźne','Najpierw recall: niższy próg'],
+fp:['Fałszywy alarm dużo kosztuje','Najpierw precision: wyższy próg'],
+oba:['Oba błędy są drogie','Policz koszt obu błędów i z niego ustaw próg'],
+duze:['Najdroższy jest rzadki, duży błąd','RMSE obok MAE i osobny wynik dla szczytów'],
+tlum:['Ktoś musi uzasadnić decyzję','SHAP lub Grad-CAM i przejrzysty model na końcu'],
+akcja:['System ma sam coś uruchamiać','Bramki bezpieczeństwa i zgoda człowieka'],
+wiele:['Kilka różnych źródeł danych','Osobny model dla każdego źródła, potem fuzja'],
+brak:['Jednego ze źródeł czasem nie ma','Maska braków, fuzja późna, niższa pewność'],
+historia:['Są wcześniejsze pomiary','Odniesienie do własnej normy, LSTM lub GRU'],
+dryf:['Świat zmienia się po wdrożeniu','Podział według czasu, monitoring dryfu, douczanie'],
+dzwiek:['Danymi jest nagranie dźwięku','MFCC lub spektrogram, potem SVM albo CNN'],
+wideo:['Danymi jest film, a obiekt się rusza','Klasyka: modelowanie tła, przepływ optyczny, filtr Kalmana'],
+reczne:['Ktoś ciągle stroi progi','Cechy uczone z danych zamiast ręcznych']};
+const G=[['malo','rzadka'],['jedno','dryf','malo'],['edge','czas'],['fn','duze','oba'],['fp','oba'],['wiele','brak'],['historia','liczba','dryf'],['tlum','akcja','ekspert'],['reczne','dryf','jedno'],['ramka','maska']];
+
+// LINIE: osiem typów pytań. Krok: q pytanie do siebie, o {klucz:[wybór, zdanie do odpowiedzi, kiedy pasuje]}. {bo} = powód z opisu.
+const L=[
+{n:'Klasyczne metody',p:'Podstawowe 1',c:'#d4202a',cel:'Wymień 3 metody, każdą wyjaśnij jednym zdaniem, dodaj wadę.',s:[
+ {q:'Jaki mam rodzaj danych?',o:{
+  obraz:['Obraz','Dane to obrazy, więc ręcznie wybiorę cechy i podam je prostemu klasyfikatorowi.','gdy w opisie są zdjęcia lub skany'],
+  sygnal:['Sygnał z czujnika','Dane to sygnał, więc opiszę okno czasowe kilkoma liczbami.','gdy czujnik mierzy coś wiele razy na sekundę'],
+  dzwiek:['Nagranie dźwięku','Dane to nagrania, więc podzielę je na krótkie ramki i opiszę ich widmo.','gdy mikrofon nagrywa mowę, maszynę lub otoczenie'],
+  tabela:['Liczby w tabeli','Dane to liczby, więc porównam każdą z normą i z historią.','gdy każdy przypadek to wiersz z kolumnami'],
+  wideo:['Film z kamery','Dane to film, więc wykorzystam różnice między klatkami.','gdy liczy się ruch, a nie jedno zdjęcie'],
+  tekst:['Tekst','Dane to tekst, więc zamienię słowa na liczby.','gdy ludzie coś piszą']}},
+ {q:'Po czym odróżnię to, czego szukam?',o:{
+  ksztalt:['Po kształcie i krawędziach','Obiekt wyróżnia się kształtem{bo}.','gdy obiekt ma stałą sylwetkę'],
+  ruch:['Po ruchu między klatkami','Obiekt wyróżnia się tym, że się porusza{bo}.','gdy tło stoi, a obiekt się przesuwa'],
+  faktura:['Po kolorze i fakturze','Szukany obszar wyróżnia się kolorem i fakturą{bo}.','gdy zmienia się wygląd powierzchni, a nie sylwetka'],
+  drgania:['Po energii i częstotliwości','Problem widać w energii i częstotliwości sygnału{bo}.','gdy coś drga, szumi lub pulsuje'],
+  barwa:['Po barwie i zmianach częstotliwości w czasie','Szukany dźwięk wyróżnia się barwą i zmianą częstotliwości w czasie{bo}.','gdy rozpoznajesz coś ze słuchu'],
+  norma:['Po odchyleniu od zwykłego stanu','Ważne jest odchylenie od typowej wartości{bo}.','gdy ta sama liczba dla jednych jest normą, a dla innych nie'],
+  slowa:['Po użytych słowach','Kategorię zdradzają konkretne słowa i zwroty{bo}.','gdy danymi jest tekst']}},
+ {q:'Jaki zestaw metod wymieniam?',o:{
+  ksztalt:['Canny, HOG, SIFT','Wymieniłbym Canny’ego, HOG i SIFT.','gdy szukasz kształtu na obrazie'],
+  ruch:['Modelowanie tła, przepływ optyczny, filtr Kalmana','Wymieniłbym modelowanie tła, przepływ optyczny i filtr Kalmana.','gdy śledzisz obiekt na filmie'],
+  faktura:['Progowanie koloru, LBP lub GLCM, morfologia','Wymieniłbym progowanie koloru, LBP (lub GLCM z cechami Haralicka) i morfologię.','gdy szukasz plamy lub powierzchni na obrazie'],
+  drgania:['RMS, kurtoza, FFT','Wymieniłbym RMS, kurtozę i FFT.','gdy masz sygnał z czujnika'],
+  barwa:['MFCC, spektrogram, energia i ZCR','Wymieniłbym MFCC, spektrogram oraz energię z liczbą przejść przez zero (ZCR).','gdy masz nagranie dźwięku'],
+  norma:['Odchylenie od historii, średnia krocząca, zakres normy','Wymieniłbym odchylenie od historii, średnią kroczącą i zakresy normy.','gdy masz liczby i wcześniejsze wartości'],
+  slowa:['TF-IDF, n-gramy, słownik','Wymieniłbym TF-IDF, n-gramy i słownik ważnych zwrotów.','gdy masz tekst']}},
+ {q:'Jak jednym zdaniem działają?',o:{
+  ksztalt:['Kontur, kierunki krawędzi, stałe punkty','Canny wyznacza cienkie kontury, HOG liczy kierunki krawędzi w komórkach, a SIFT opisuje punkty odporne na skalę i obrót.','to opis metod kształtu'],
+  ruch:['Pusta scena, kierunek ruchu, przewidywana pozycja','Modelowanie tła oddziela to, co się rusza, przepływ optyczny podaje kierunek i prędkość, a filtr Kalmana prowadzi obiekt mimo krótkiego zasłonięcia.','to opis metod dla ruchu'],
+  faktura:['Zakres koloru, wzór sąsiadów, czyszczenie maski','Progowanie zostawia piksele z wybranego zakresu koloru, LBP opisuje fakturę przez porównanie sąsiadów (GLCM przez zliczanie par jasności), a morfologia usuwa drobiny i zalepia dziury.','to opis metod dla powierzchni'],
+  drgania:['Energia, uderzenia, częstotliwości','RMS mierzy energię, kurtoza wykrywa nagłe uderzenia, a FFT pokazuje, na jakich częstotliwościach rosną drgania.','to opis metod dla sygnału'],
+  barwa:['Barwa jak w uchu, mapa częstotliwości w czasie, głośność','MFCC opisują barwę w skali mel, zbliżonej do słuchu, spektrogram pokazuje, jakie częstotliwości i kiedy wystąpiły, a energia i ZCR odróżniają ciszę, ton i szum.','to opis metod dla dźwięku'],
+  norma:['Różnica od typowego stanu, wygładzenie, próg','Odchylenie mówi, jak bardzo wartość różni się od zwykłej, średnia krocząca usuwa przypadkowe skoki, a zakres normy daje prosty próg.','to opis metod dla liczb'],
+  slowa:['Ważność słowa, pary słów, lista zwrotów','TF-IDF wzmacnia słowa częste tutaj, a rzadkie gdzie indziej, n-gramy łapią krótkie zwroty, a słownik wyszukuje znane określenia.','to opis metod dla tekstu']}},
+ {q:'Jaką wadę dopisuję?',o:{
+  stroj:['Ręczne strojenie, wrażliwość na zmianę warunków','Wadą jest ręczny dobór cech i progów, więc po zmianie warunków trzeba je stroić od nowa.','to stała wada klasyki'],
+  x1:['Potrzebują milionów przykładów','','przy sieciach uczonych od zera'],
+  x2:['Nie da się ich wyjaśnić','','przy głębokich sieciach, klasyka jest dość czytelna']}}]},
+{n:'Model decyzyjny',p:'Podstawowe 2',c:'#c2500a',cel:'Wymień kilka modeli, wybierz jeden, uzasadnij danymi i odbiorcą.',s:[
+ {q:'Co model dostaje na wejściu?',o:{
+  duzo:['Długi wektor cech','Model dostaje długi wektor cech.','gdy cechy pochodzą z obrazu, dźwięku lub tekstu'],
+  kolumny:['Kilkanaście kolumn z liczbami','Model dostaje kilkanaście cech liczbowych.','gdy masz tabelę lub policzone cechy sygnału'],
+  moduly:['Wyniki kilku modułów','Model dostaje wyniki osobnych modułów, po jednym na źródło.','gdy łączysz różne źródła danych']}},
+ {q:'Co jest tu najważniejsze?',o:{
+  malo:['Mało próbek','Najważniejsze, że próbek jest mało{bo}.','gdy masz kilkaset przykładów i dużo cech'],
+  tlum:['Trzeba uzasadnić decyzję','Najważniejsze, że decyzję trzeba uzasadnić{bo}.','gdy ktoś odpowiada za decyzję lub może się odwołać'],
+  jakosc:['Najlepszy wynik na tabeli','Najważniejsza jest jakość na danych tabelarycznych{bo}.','gdy masz dużo wierszy i liczy się trafność'],
+  szybko:['Prosty i bardzo szybki model','Najważniejszy jest krótki czas decyzji{bo}.','gdy na decyzję są milisekundy']}},
+ {q:'Który model wybieram?',o:{
+  malo:['SVM liniowy','Wybrałbym liniowy SVM.','gdy próbek mało, a cech dużo'],
+  tlum:['Drzewo lub reguły rozmyte','Wybrałbym drzewo decyzyjne lub reguły rozmyte.','gdy trzeba pokazać drogę do decyzji'],
+  jakosc:['Las losowy lub gradient boosting','Wybrałbym las losowy, a jako mocniejszy wariant gradient boosting.','gdy masz tabelę i dużo danych'],
+  szybko:['Regresja logistyczna','Wybrałbym regresję logistyczną.','gdy liczy się prostota, czas i prawdopodobieństwo']}},
+ {q:'Jak on działa?',o:{
+  malo:['Największy margines między klasami','SVM szuka granicy o największym marginesie, więc dobrze znosi mało próbek.','to opis SVM'],
+  tlum:['Kolejne pytania lub reguły „jeżeli, to”','Drzewo zadaje kolejne pytania o progi, a reguły rozmyte pozwalają na stopnie zamiast ostrej granicy.','to opis drzewa i logiki rozmytej'],
+  jakosc:['Wiele drzew zamiast jednego','W lesie drzewa uczą się na losowych próbkach i cechach i głosują, a w boostingu każde kolejne poprawia błędy poprzednich.','to opis lasu i boostingu'],
+  szybko:['Ważona suma zamieniona na prawdopodobieństwo','Regresja sumuje cechy z wagami i zamienia wynik na prawdopodobieństwo.','to opis regresji logistycznej']}}]},
+{n:'Sieć neuronowa',p:'Sprawdzające 1',c:'#1f7a34',cel:'Postać wyniku → architektura → dlaczego → ograniczenie z opisu.',s:[
+ {q:'Co ma wyjść z sieci?',o:{
+  klasa:['Kategoria','Wynikiem ma być kategoria{bo}.','gdy pytanie brzmi „która klasa?”'],
+  ramka:['Miejsce obiektu','Wynikiem ma być położenie obiektów{bo}.','gdy pytanie brzmi „gdzie i ile?”'],
+  maska:['Kształt lub powierzchnia','Wynikiem ma być maska{bo}.','gdy trzeba zmierzyć obszar'],
+  liczba:['Liczba w przyszłości','Wynikiem ma być prognoza{bo}.','gdy przewidujesz wartość']}},
+ {q:'Jaka architektura?',o:{
+  cnn:['ResNet lub EfficientNet','Zastosowałbym ResNet lub EfficientNet.','gdy klasyfikujesz całe zdjęcie'],
+  yolo:['YOLO','Zastosowałbym YOLO.','gdy szukasz obiektów i liczy się czas'],
+  unet:['U-Net','Zastosowałbym U-Net.','gdy potrzebujesz maski'],
+  lstm:['LSTM, GRU lub CNN 1D','To dane sekwencyjne, więc zastosowałbym sieć rekurencyjną, LSTM lub GRU, a dla surowego sygnału CNN 1D.','gdy liczy się kolejność w czasie'],
+  spek:['CNN na spektrogramie','Zamieniłbym nagranie na spektrogram i zastosował CNN.','gdy danymi jest dźwięk'],
+  mlp:['Sieć w pełni połączona i LSTM dla historii','Pojedynczy wiersz oceni sieć w pełni połączona, a historię LSTM.','gdy masz tabelę z historią'],
+  bert:['BERT','Zastosowałbym BERT.','gdy klasyfikujesz tekst'],
+  fuzja:['Osobna sieć dla każdego źródła i fuzja','Obrazy oceni CNN, pojedyncze pomiary sieć w pełni połączona, historię LSTM, a na końcu będzie fuzja.','gdy masz kilka rodzajów danych']}},
+ {q:'Dlaczego jest lepsza niż klasyka?',o:{
+  cnn:['Sama uczy się cech w całym obrazie','Sieć sama uczy się cech, od krawędzi po całe obiekty, więc nie trzeba ich stroić ręcznie.','to argument za CNN'],
+  yolo:['Jedno przejście daje ramki i klasy','Jedno przejście daje ramki i klasy, a cechy uczą się z danych.','to argument za YOLO'],
+  unet:['Klasyfikuje każdy piksel i zachowuje granice','Klasyfikuje każdy piksel, a połączenia skrótowe zachowują granice.','to argument za U-Netem'],
+  lstm:['Pamięta przebieg w czasie','Przetwarza sekwencję krok po kroku, a bramki zatrzymują ważne informacje z przeszłości, czego nie da pojedyncza wartość.','to argument za LSTM'],
+  spek:['Widzi wzór dźwięku jak obraz','Spektrogram działa jak obraz, więc CNN sama uczy się wzorów dźwięku, zamiast polegać na stałym zestawie MFCC.','to argument za CNN na spektrogramie'],
+  mlp:['Łączy cechy nieliniowo i widzi serię zdarzeń','Łączy cechy nieliniowo i widzi serię zdarzeń zamiast jednego, ale porównałbym ją z boostingiem.','to argument przy tabeli z historią'],
+  bert:['Rozumie słowo w kontekście zdania','Rozumie słowo w kontekście zdania, a TF-IDF tylko liczy słowa.','to argument za BERT-em'],
+  fuzja:['Każde źródło ma własną strukturę','Każde źródło ma inną strukturę, a osobne moduły łatwiej sprawdzić i wymienić.','to argument za fuzją']}},
+ {q:'Które ograniczenie z opisu zmienia wybór?',o:{
+  malo:['Mało danych: transfer learning i augmentacja','Danych jest mało, więc dostroiłbym gotową sieć i dodał augmentację.','gdy opis podaje kilkaset przykładów'],
+  edge:['Słabe urządzenie: lekki model i kwantyzacja','Urządzenie jest słabe, więc wziąłbym lekką wersję, kwantyzację i ponownie zmierzył jakość.','gdy system działa w terenie'],
+  rzadka:['Rzadki problem: autoenkoder uczony na normie','Problem jest bardzo rzadki, więc dodałbym autoenkoder uczony na normalnych danych.','gdy złych przykładów jest garstka'],
+  zmiana:['Nowe obiekty: dane z wielu miejsc i lat','System trafi do nowych miejsc, więc uczyłbym go na danych z wielu obiektów.','gdy wdrożenie wychodzi poza źródło danych'],
+  brak:['Brakujące źródło: maska braków','Jednego źródła czasem brakuje, więc sieć dostałaby maskę braków.','gdy któryś pomiar bywa pusty']}}]},
+{n:'Metryki',p:'Sprawdzające 2',c:'#1238c9',cel:'Postać zadania → metryki → droższy błąd → czego nie podawać samodzielnie.',s:[
+ {q:'Jaka to postać zadania?',o:{
+  klasa:['Klasyfikacja','To klasyfikacja.','gdy wynikiem jest kategoria'],
+  ramka:['Detekcja','To detekcja.','gdy wynikiem są ramki'],
+  maska:['Segmentacja','To segmentacja.','gdy wynikiem jest maska'],
+  liczba:['Regresja','To regresja.','gdy wynikiem jest liczba']}},
+ {q:'Jakie metryki podstawowe?',o:{
+  klasa:['Precision, recall, F1, PR-AUC','Podałbym precision, recall, F1 i PR-AUC.','przy klasyfikacji'],
+  ramka:['mAP, IoU, FROC','Podałbym mAP, IoU i FROC, bo liczy się też położenie.','przy detekcji'],
+  maska:['Dice i IoU na maskach','Podałbym Dice i IoU na maskach oraz błąd powierzchni.','przy segmentacji'],
+  liczba:['MAE i RMSE','Podałbym MAE i RMSE.','przy regresji']}},
+ {q:'Który błąd jest droższy?',o:{
+  fn:['Przeoczenie','Droższe jest przeoczenie{bo}.','gdy niewykryty problem szkodzi'],
+  fp:['Fałszywy alarm','Droższy jest fałszywy alarm{bo}.','gdy alarm uruchamia kosztowną reakcję'],
+  oba:['Oba podobnie','Oba błędy są drogie{bo}.','gdy opis podaje koszt po obu stronach'],
+  duze:['Rzadki, ale duży błąd','Najdroższa jest rzadka, duża pomyłka{bo}.','gdy przewidujesz liczbę i ważne są szczyty']}},
+ {q:'Co z tego wynika?',o:{
+  fn:['Recall na pierwszym miejscu, niższy próg','Dlatego najpierw pilnuję recall i obniżam próg, a precision kontroluję, żeby alarmów nie było za dużo.','gdy droższe jest przeoczenie'],
+  fp:['Precision na pierwszym miejscu, wyższy próg','Dlatego najpierw pilnuję precision i podnoszę próg, a recall kontroluję osobno.','gdy droższy jest fałszywy alarm'],
+  oba:['Próg z policzonego kosztu','Dlatego próg ustawiam z policzonego kosztu obu błędów.','gdy oba błędy są drogie'],
+  duze:['RMSE i osobny wynik dla szczytów','Dlatego patrzę na RMSE, które mocno karze duże błędy, i osobno na godziny szczytu.','gdy w regresji liczą się duże błędy']}},
+ {q:'Czego nie podam samodzielnie?',o:{
+  acc:['Accuracy','Samej accuracy nie podam, bo ukrywa pomijanie rzadkich, ważnych przypadków.','przy klasach, a zwłaszcza gdy jedna jest rzadka'],
+  sred:['Średniego błędu','Samego średniego błędu nie podam, bo ukrywa szczyty. Dołączę wynik prostego baseline’u.','przy prognozie liczby'],
+  x1:['Recall','','nigdy całkiem nie odpada, po prostu nie podawaj go bez precision']}}]},
+{n:'Zagrożenia',p:'Analityczne 1',c:'#8a1f8f',cel:'Co jest nie tak z danymi → skutek → jak wykryć → jak zapobiec → co po wdrożeniu.',s:[
+ {q:'Co jest nie tak z danymi?',o:{
+  jedno:['Jedno miejsce lub jedne warunki','Dane pokazują tylko wycinek rzeczywistości{bo}.','gdy źródło jest jedno, a wdrożenie szersze'],
+  czas:['Świat zmieni się po treningu','Dane szybko się starzeją{bo}.','gdy zmieniają się ludzie, produkty lub taktyki'],
+  rzadkie:['Prawie brak przykładów problemu','Przykładów problemu jest garstka{bo}.','gdy opis podaje kilkadziesiąt przypadków'],
+  ekspert:['Etykiety są niepewne','Etykiety są niepewne{bo}.','gdy oceniający się nie zgadzają']}},
+ {q:'Jaki będzie skutek?',o:{
+  jedno:['Spadek jakości w nowym miejscu','W nowym miejscu model będzie pewny siebie i zarazem błędny, bo nauczył się cech jednego miejsca, a nie samego problemu.','przy danych z jednego miejsca'],
+  czas:['Powolny spadek jakości','Wynik będzie spadał powoli i bez ostrzeżenia.','gdy świat się zmienia'],
+  rzadkie:['Model zawsze powie „norma”','Model może nauczyć się zawsze mówić „norma” i mieć świetną accuracy.','gdy problem jest rzadki'],
+  ekspert:['Model powieli błędy ludzi','Model powieli pomyłki oceniających, a wynik testu będzie mylący.','gdy etykiety są niepewne']}},
+ {q:'Jak wykryję to przed wdrożeniem?',o:{
+  jedno:['Test na miejscu spoza treningu','Sprawdzę model na miejscu, którego nie było w treningu.','przy danych z jednego miejsca'],
+  czas:['Test na późniejszym okresie','Podzielę dane według czasu i sprawdzę model na późniejszym okresie.','gdy świat się zmienia'],
+  rzadkie:['Podział po obiekcie i recall z przedziałem','Podzielę dane po obiekcie i podam recall z przedziałem niepewności, bo przypadków jest mało.','gdy problem jest rzadki'],
+  ekspert:['Drugi oceniający i kappa','Część danych oceni drugi ekspert, a zgodność zmierzę kappą.','gdy etykiety są niepewne']}},
+ {q:'Jak zapobiegnę?',o:{
+  jedno:['Dane z wielu miejsc i augmentacja','Zbiorę dane z wielu miejsc i pór roku, a braki uzupełnię augmentacją, jeśli dane na to pozwalają.','przy danych z jednego miejsca'],
+  czas:['Regularne douczanie na świeżych danych','Zaplanuję regularne douczanie na świeżych, sprawdzonych danych.','gdy świat się zmienia'],
+  rzadkie:['Wagi klas i uczenie na normie','Użyję wag klas i modelu normy, który wykrywa odchylenia.','gdy problem jest rzadki'],
+  ekspert:['Złoty zbiór i wspólna instrukcja','Przygotuję mały, uzgodniony zbiór i jasną instrukcję oznaczania.','gdy etykiety są niepewne']}},
+ {q:'Co robię po wdrożeniu?',o:{
+  mon:['Monitoring i przekazanie nietypowych spraw człowiekowi','Po wdrożeniu śledzę rozkład danych i pewność, a nietypowe przypadki trafiają do człowieka.','to stały ostatni krok'],
+  x1:['Nic, test już wystarczył','','nigdy: test mówi tylko o danych, które miałeś'],
+  x2:['Codziennie douczam na własnych wynikach modelu','','nigdy bez kontroli: model utrwaliłby własne błędy']}}]},
+{n:'Ścieżka danych',p:'Analityczne 2',c:'#0b7180',cel:'Sześć etapów po kolei. Przy każdym „żeby…”.',ord:[
+  ['Kontrola jakości','Najpierw sprawdzam jakość i kompletność danych, żeby zły pomiar nie udawał objawu.'],
+  ['Przygotowanie','Potem {prep}.'],
+  ['Model','Następnie {mod}.'],
+  ['Decyzja','Wyniki zamieniam na decyzję: {dec}.'],
+  ['Wynik dla człowieka','Użytkownik widzi wynik, pewność i powód, żeby mógł go ocenić.'],
+  ['Pętla zwrotna','Poprawki wracają do danych, a monitoring wykrywa dryf, żeby system się nie starzał.']]},
+{n:'Interpretowalność',p:'Oceniające 1',c:'#5c3fb0',cel:'Tak, bo ktoś odpowiada → technika do danych → co pokaże → czego nie dowodzi.',s:[
+ {q:'Dlaczego jest potrzebna tutaj?',o:{
+  oper:['Ktoś musi szybko zareagować','Tak, jest istotna, bo człowiek reaguje na wynik i musi wiedzieć, czy mu ufać{bo}.','gdy operator działa na podstawie alarmu'],
+  dotyczy:['Decyzja dotyka konkretnej osoby','Tak, jest istotna, bo osoba, której dotyczy decyzja, ma prawo znać powód{bo}.','gdy ktoś może się odwołać'],
+  odpow:['Specjalista odpowiada za skutki','Tak, jest istotna, bo za skutki odpowiada człowiek, a nie model{bo}.','gdy ktoś podpisuje się pod decyzją']}},
+ {q:'Jaka technika do tych danych?',o:{
+  obraz:['Grad-CAM i zasłanianie fragmentów','Dla obrazów użyłbym Grad-CAM i zasłaniania fragmentów.','gdy danymi jest obraz'],
+  tabela:['SHAP i kontrfakt','Dla liczb użyłbym SHAP i wyjaśnienia kontrfaktycznego.','gdy danymi jest tabela'],
+  sygnal:['SHAP na cechach i zaznaczony fragment sygnału','Dla sygnału użyłbym SHAP na cechach i zaznaczył fragment, który wywołał alarm.','gdy danymi jest przebieg w czasie'],
+  dzwiek:['Zaznaczony fragment spektrogramu i odsłuch','Dla dźwięku nałożyłbym Grad-CAM na spektrogram i dał możliwość odsłuchania fragmentu.','gdy danymi jest nagranie'],
+  tekst:['Podświetlone słowa','Dla tekstu podświetliłbym słowa, które przesądziły o wyniku.','gdy danymi jest tekst'],
+  wiele:['Osobna technika na źródło i wkład źródeł','Dla obrazu użyłbym Grad-CAM, dla liczb SHAP, a na końcu pokazał wkład każdego źródła.','gdy źródeł jest kilka']}},
+ {q:'Co z tego zobaczy człowiek?',o:{
+  obraz:['Czy model patrzy na obiekt, czy na tło','Widać wtedy, czy model patrzy na obiekt, czy na tło lub artefakt.','przy obrazie'],
+  tabela:['Która cecha zdecydowała i co by to zmieniło','Widać, która cecha przesunęła wynik i co musiałoby się zmienić.','przy tabeli'],
+  sygnal:['Kiedy i który pomiar odbiegł od normy','Widać, kiedy i który pomiar odbiegł od normy.','przy sygnale'],
+  dzwiek:['Która chwila i jakie częstotliwości zdecydowały','Widać, która chwila i jakie częstotliwości zdecydowały, i można to sprawdzić uchem.','przy dźwięku'],
+  tekst:['Które słowa zdecydowały','Widać, które słowa zdecydowały o kategorii.','przy tekście'],
+  wiele:['Na którym źródle opiera się decyzja','Widać, na którym źródle głównie opiera się decyzja.','przy kilku źródłach']}},
+ {q:'Jakie ograniczenie dopisuję?',o:{
+  nie:['Wyjaśnienie nie dowodzi, że wynik jest dobry','Wyjaśnienie nie dowodzi poprawności, więc nadal potrzebne są testy i kalibracja.','to stałe ostatnie zdanie'],
+  x1:['Po wyjaśnieniu testy są zbędne','','nigdy: wyjaśnić można też błędną decyzję'],
+  x2:['Wyjaśnienia zawsze psują wynik modelu','','nieprawda: SHAP i Grad-CAM działają obok modelu']}}]},
+{n:'Krytyczna ocena',p:'Oceniające 2',c:'#46566b',cel:'Rozpoznaj pytanie → stanowisko → argument → zabezpieczenie.',s:[
+ {q:'O co naprawdę pytają?',o:{
+  auto:['Czy system może działać sam','Pytanie dotyczy tego, ile decyzji można oddać automatowi.','gdy pada „autonomicznie”, „sam”, „bez człowieka”'],
+  gt:['Jak ocenić model przy niepewnej prawdzie','Pytanie dotyczy oceny, gdy sama prawidłowa odpowiedź jest niepewna.','gdy pada „ground truth” lub „niepewne etykiety”'],
+  x1:['Która sieć jest najlepsza','','w pytaniach sprawdzających, nie oceniających']}},
+ {q:'Jakie stanowisko zajmuję?',o:{
+  auto:['Częściowo: proste i odwracalne tak, ryzykowne nie','Zgodziłbym się tylko na automatyzację prostych i odwracalnych decyzji{bo}.','przy pytaniu o autonomię'],
+  gt:['Najpierw mierzę etykiety, potem model','Najpierw sprawdziłbym jakość etykiet, a dopiero potem model{bo}.','przy pytaniu o niepewne etykiety'],
+  x1:['Tak, jeśli accuracy przekroczy 95%','','nigdy: pozostałe 5% może być najgroźniejsze'],
+  x2:['To zależy','','nigdy samo: zajmij stanowisko i podaj warunek']}},
+ {q:'Jaki argument to wytrzyma?',o:{
+  auto:['Rzadkie przypadki, zmienny świat, brak pełnej weryfikacji','Nawet przy idealnych danych zostają rzadkie przypadki, świat się zmienia, a głębokiej sieci nie da się sprawdzić na wszystkich wejściach.','przy pytaniu o autonomię'],
+  gt:['Etykieta też jest pomiarem z błędem','Etykieta też jest pomiarem z błędem, więc wynik modelu nie może być pewniejszy niż ona sama.','przy pytaniu o niepewne etykiety'],
+  x1:['Komputery są jeszcze za wolne','','to nie jest argument o bezpieczeństwie']}},
+ {q:'Jakie zabezpieczenie proponuję?',o:{
+  auto:['Bramki: jakość, typowość, zgodność, pewność, człowiek','Akcja ruszy dopiero, gdy dane są dobre, przypadek typowy, modele zgodne, pewność wysoka, a człowiek się zgodzi.','przy pytaniu o autonomię'],
+  gt:['Kilku ekspertów, kappa, drugie źródło, bootstrap','Proponuję kilku ekspertów, kappę, drugie źródło prawdy, przedział z bootstrapu i test na nowych miejscach.','przy pytaniu o niepewne etykiety'],
+  x1:['Więcej warstw w sieci','','to nie zmniejsza ryzyka złej decyzji ani złej etykiety']}}]}
+];
+
+// PRZYPADKI ćwiczeniowe. x: opis z sygnałami [[odruch|fragment]]; k: klucze kroków dla linii 1–8; bo: powód z opisu; dop: dopisek; nie: opcje zbyt bliskie prawdy
+const C=[
+{id:'sortownia',t:'Baterie w sortowni',x:'Kamera nad taśmą z odpadami ma [[ramka|wskazywać baterie i akumulatory]], żeby pracownik zdjął je z taśmy. Obecny program szuka konturów, ale [[reczne|po każdej zmianie oświetlenia ktoś poprawia progi]]. Zdjęcia treningowe pochodzą [[jedno|z jednej sortowni]], a system trafi do dwunastu. Ma działać [[edge|na komputerze przy taśmie, bez internetu]]. [[fn|Niezauważona bateria może wywołać pożar]]. Przy zgniecionych przedmiotach [[ekspert|nawet pracownicy nie są zgodni, co widzą]].',
+ k:[['obraz','ksztalt','ksztalt','ksztalt','stroj'],['duzo','malo','malo','malo'],['ramka','yolo','yolo','edge'],['ramka','ramka','fn','fn','acc'],['jedno','jedno','jedno','jedno','mon'],0,['oper','obraz','obraz','nie'],['gt','gt','gt','gt']],
+ bo:{'0.1':'bateria ma prosty, powtarzalny kształt','1.1':'ręczne oznaczanie odpadów na zdjęciach jest drogie','2.0':'trzeba wskazać każdą baterię na taśmie','3.2':'niezauważona bateria może wywołać pożar','4.0':'zdjęcia są z jednej sortowni, a system trafi do dwunastu','6.0':'od alarmu zależy, czy pracownik sięgnie po przedmiot','7.1':'pracownicy nie zgadzają się co do zgniecionych przedmiotów'},
+ dop:{1:'Regresja logistyczna byłaby lepsza, gdyby najważniejsze było prawdopodobieństwo.',2:'Faster R-CNN bywa dokładniejszy, ale jest wolniejszy.'},nie:['zmiana','ekspert','rzadkie'],
+ prep:'tnę zdjęcie na zachodzące kafelki i wyrównuję kontrast, żeby małe baterie nie zniknęły',mod:'YOLO wykrywa baterie, a duplikaty z zakładek usuwa NMS',dec:'pewna bateria uruchamia sygnał przy taśmie, a niepewną sprawdza pracownik'},
+{id:'pole',t:'Dron nad polem',x:'Spółdzielnia mierzy z drona [[maska|powierzchnię chorych fragmentów pszenicy]]. Ma [[malo|600 opisanych zdjęć]] [[jedno|z jednego gospodarstwa]], a system trafi do czterdziestu. Program progujący kolor myli chorobę z suchą ziemią, więc [[reczne|co tydzień ktoś poprawia progi]]. [[fn|Pominięte ognisko w kilka dni zajmuje całe pole]]. W planach jest [[akcja|oprysk uruchamiany bez udziału rolnika]].',
+ k:[['obraz','faktura','faktura','faktura','stroj'],['duzo','malo','malo','malo'],['maska','unet','unet','malo'],['maska','maska','fn','fn','acc'],['jedno','jedno','jedno','jedno','mon'],0,['odpow','obraz','obraz','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'chore rośliny żółkną i mają inną powierzchnię','1.1':'jest tylko 600 zdjęć','2.0':'liczy się powierzchnia choroby','3.2':'pominięte ognisko szybko zajmuje całe pole','4.0':'zdjęcia pochodzą z jednego gospodarstwa, a system trafi do czterdziestu','6.0':'rolnik płaci za zły oprysk','7.1':'oprysku nie da się cofnąć'},
+ dop:{1:'Las losowy byłby dobrą alternatywą przy większej liczbie zdjęć.',2:'Ramki z YOLO objęłyby też zdrowe rośliny, więc zawyżyłyby powierzchnię.'},nie:['zmiana'],
+ prep:'koryguję światło i tnę zdjęcie na kafelki, żeby cień nie udawał choroby',mod:'U-Net zaznacza chore piksele, a wyniki składam w mapę pola',dec:'duże i pewne ogniska trafiają na mapę oprysku, a wątpliwe do obejrzenia'},
+{id:'butelki',t:'Kontrola butelek',x:'Kamera nad taśmą ma stwierdzić, [[klasa|czy butelka jest dobra, czy wadliwa]]. Na decyzję jest [[czas|50 milisekund]]. [[rzadka|Wadliwa jest jedna na trzy tysiące]]. [[fn|Pęknięta butelka może zranić klienta]]. [[dryf|Co kilka miesięcy zmienia się kształt i etykieta]]. Kierownik zmiany [[tlum|musi uzasadnić każde zatrzymanie taśmy]].',
+ k:[['obraz','ksztalt','ksztalt','ksztalt','stroj'],['duzo','szybko','szybko','szybko'],['klasa','cnn','cnn','rzadka'],['klasa','klasa','fn','fn','acc'],['czas','czas','czas','czas','mon'],0,['oper','obraz','obraz','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'pęknięcie zaburza znany kontur butelki','1.1':'na butelkę jest 50 milisekund','2.0':'butelka jest dobra albo wadliwa','3.2':'pęknięta butelka może zranić klienta','4.0':'co kilka miesięcy zmienia się butelka i etykieta','6.0':'kierownik uzasadnia zatrzymanie taśmy','7.1':'odrzucenie jednej butelki jest tanie, ale zatrzymanie taśmy już nie'},
+ dop:{1:'SVM byłby dobrą alternatywą, gdyby zdjęć wad było bardzo mało.',2:'ViT odrzucam, bo potrzebuje więcej danych i mocy.'},nie:['faktura','malo','zmiana','rzadkie','tlum'],
+ prep:'wycinam butelkę i wyrównuję oświetlenie, żeby odblask nie udawał pęknięcia',mod:'lekka CNN ocenia zdjęcie, a autoenkoder wykrywa nieznane wady',dec:'wątpliwą butelkę zdejmuję z taśmy, bo to tanie i bezpieczne'},
+{id:'silnik',t:'Silniki w fabryce',x:'Fabryka zbiera drgania 60 silników i pyta, [[klasa|czy w ciągu doby grozi awaria]]. [[rzadka|W dwa lata były 23 awarie]]. Są [[historia|pełne zapisy pracy każdego silnika]]. [[oba|Awaria i niepotrzebny postój kosztują podobnie]]. [[brak|Część silników nie ma czujnika temperatury]]. Dyrekcja chce, żeby system [[akcja|sam zatrzymywał linię]].',
+ k:[['sygnal','drgania','drgania','drgania','stroj'],['kolumny','tlum','tlum','tlum'],['klasa','lstm','lstm','rzadka'],['klasa','klasa','oba','oba','acc'],['rzadkie','rzadkie','rzadkie','rzadkie','mon'],0,['oper','sygnal','sygnal','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'zużyte łożysko drga inaczej niż sprawne','1.1':'operator musi wiedzieć, czemu ma zatrzymać silnik','2.0':'awaria grozi albo nie','3.2':'awaria i niepotrzebny postój kosztują podobnie','4.0':'w dwa lata były tylko 23 awarie','6.0':'operator decyduje, czy zatrzymać silnik','7.1':'zatrzymanie linii dużo kosztuje'},
+ dop:{1:'Las losowy lub boosting mogą dać lepszy wynik, ale trudniej je wytłumaczyć.',2:'Dużą sieć klasyfikującą awarie odrzucam, bo 23 przykłady to za mało.'},nie:['norma','malo','brak','jakosc','dzwiek','barwa','spek'],
+ prep:'dzielę sygnał na okna i odnoszę je do normy danego silnika, żeby porównywać go z nim samym',mod:'autoenkoder wykrywa odchylenia, a LSTM ocenia ich przebieg',dec:'małe odchylenie daje ostrzeżenie, a duże i pewne wezwanie operatora'},
+{id:'las',t:'Mikrofony w lesie',x:'Leśnicy chcą wykrywać nielegalną wycinkę na podstawie [[dzwiek|nagrań z mikrofonów na drzewach]]. System odpowiada, [[klasa|czy słychać piłę, czy zwykłe odgłosy]]. Jest [[malo|500 opisanych nagrań]] [[jedno|z jednego lasu iglastego]], a mikrofony trafią do dziesięciu różnych. Czujnik [[edge|działa na baterii, bez internetu]]. [[fn|Przeoczona piła oznacza wycięte drzewa]]. Rozważany jest [[akcja|automatyczny wyjazd patrolu]].',
+ k:[['dzwiek','barwa','barwa','barwa','stroj'],['duzo','malo','malo','malo'],['klasa','spek','spek','edge'],['klasa','klasa','fn','fn','acc'],['jedno','jedno','jedno','jedno','mon'],0,['oper','dzwiek','dzwiek','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'piła ma inne brzmienie niż wiatr i ptaki','1.1':'jest tylko 500 nagrań','2.0':'słychać piłę albo nie','3.2':'przeoczona piła oznacza wycięte drzewa','4.0':'nagrania są z jednego lasu, a mikrofony trafią do dziesięciu','6.0':'od alarmu zależy wyjazd patrolu','7.1':'wysłanie powiadomienia jest tanie, ale wyjazd patrolu kosztuje'},
+ dop:{0:'Osobno nazwałbym hałas: przed cechami odfiltrowałbym wiatr filtrem górnoprzepustowym.',1:'Klasyczną alternatywą dla dźwięku jest GMM uczony na MFCC, po jednym na klasę.',2:'LSTM na kolejnych ramkach też by zadziałał, ale mały CNN łatwiej uruchomić na baterii.'},nie:['sygnal','drgania','lstm','zmiana','malo','rzadkie','kolumny'],
+ prep:'filtruję wiatr, dzielę nagranie na okna i liczę spektrogram, żeby hałas nie udawał piły',mod:'mały CNN ocenia każde okno',dec:'kilka zgodnych okien z rzędu daje alarm, a pojedyncze trafia do odsłuchu'},
+{id:'droga',t:'Kamera nad skrzyżowaniem',x:'Miasto chce [[ramka|wskazywać i liczyć auta oraz rowery]] na podstawie [[wideo|filmu z nieruchomej kamery]]. Jest [[malo|600 opisanych klatek]] [[jedno|z jednego skrzyżowania]], a system trafi na trzydzieści. Program działa [[edge|w szafce przy drodze, bez stałego łącza]]. [[fn|Pominięty rowerzysta oznacza dla niego za krótkie zielone]]. Rozważana jest [[akcja|samoczynna zmiana świateł]].',
+ k:[['wideo','ruch','ruch','ruch','stroj'],['duzo','malo','malo','malo'],['ramka','yolo','yolo','edge'],['ramka','ramka','fn','fn','acc'],['jedno','jedno','jedno','jedno','mon'],0,['oper','obraz','obraz','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'kamera i jezdnia stoją, a auta jadą','1.1':'jest tylko 600 opisanych klatek','2.0':'trzeba wskazać i policzyć pojazdy','3.2':'pominięty rowerzysta nie zdąży przejechać','4.0':'klatki są z jednego skrzyżowania, a system trafi na trzydzieści','6.0':'dyżurny odpowiada za ruch w mieście','7.1':'wydłużenie zielonego jest bezpieczne, ale skrócenie może skończyć się wypadkiem'},
+ dop:{0:'Dodałbym, że modelowanie tła działa tylko przy nieruchomej kamerze.',1:'Cechy to HOG z wycinków, w których wykryto ruch.',2:'Śledzenie między klatkami dodałbym filtrem Kalmana, żeby nie liczyć auta dwa razy.'},nie:['obraz','zmiana','ksztalt','malo','odpow'],
+ prep:'dzielę film na klatki i wyrównuję jasność, żeby noc i deszcz mniej przeszkadzały',mod:'YOLO wykrywa pojazdy, a filtr Kalmana łączy je między klatkami',dec:'liczba pojazdów trafia do dyżurnego, a zmiana świateł mieści się w stałych, bezpiecznych granicach'},
+{id:'przelew',t:'Podejrzane przelewy',x:'Bank ocenia, [[klasa|czy przelew jest oszustwem]]. [[rzadka|Oszustwem jest jeden na pięć tysięcy]]. Są [[historia|wcześniejsze przelewy każdego klienta]]. [[fp|Zablokowanie uczciwego klienta oznacza jego odejście]]. Klient [[tlum|może zażądać uzasadnienia]]. [[dryf|Oszuści co kilka tygodni zmieniają sposób działania]].',
+ k:[['tabela','norma','norma','norma','stroj'],['kolumny','tlum','tlum','tlum'],['klasa','mlp','mlp','rzadka'],['klasa','klasa','fp','fp','acc'],['czas','czas','czas','czas','mon'],0,['dotyczy','tabela','tabela','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'dla jednego klienta 5000 zł to norma, a dla innego nie','1.1':'klient może zażądać uzasadnienia','2.0':'przelew jest uczciwy albo podejrzany','3.2':'bank traci zablokowanych klientów','4.0':'oszuści co kilka tygodni zmieniają metodę','6.0':'klient może się odwołać','7.1':'wstrzymanie przelewu da się cofnąć, a utraty zaufania już nie'},
+ dop:{1:'Boosting zwykle da lepszą trafność, więc użyłbym go jako pierwszego filtra.',2:'Sieć konwolucyjną odrzucam, bo kolumny tabeli nie mają układu przestrzennego.'},nie:['jakosc','rzadkie','lstm','zmiana','odpow'],
+ prep:'liczę odchylenie od zwykłych kwot, pór i odbiorców, żeby porównać klienta z nim samym',mod:'szybki model odsiewa zwykłe przelewy, a dokładniejszy sprawdza resztę',dec:'przepuść, poproś o potwierdzenie albo wstrzymaj'},
+{id:'energia',t:'Prąd w biurowcu',x:'Zarządca chce znać [[liczba|zużycie prądu na każdą godzinę jutra]]. Ma [[historia|trzy lata odczytów co godzinę]], ale [[jedno|tylko z jednego biurowca]], a system trafi do dwudziestu. [[duze|Najdrożej kosztuje nieprzewidziany szczyt]]. [[dryf|Najemcy często się zmieniają]].',
+ k:[['tabela','norma','norma','norma','stroj'],['kolumny','jakosc','jakosc','jakosc'],['liczba','lstm','lstm','zmiana'],['liczba','liczba','duze','duze','sred'],['jedno','jedno','jedno','jedno','mon'],0,['odpow','tabela','tabela','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'zużycie powtarza się co dzień i co tydzień','1.1':'są trzy lata pomiarów','2.0':'potrzebna jest wartość na każdą godzinę jutra','3.2':'najdrożej kosztuje nieprzewidziany szczyt','4.0':'pomiary są z jednego biurowca, a system trafi do dwudziestu','6.0':'zarządca zamawia energię na podstawie prognozy','7.1':'małą korektę zamówienia da się poprawić, a duży błąd kosztuje'},
+ dop:{1:'Regresja liniowa zostaje jako prosty punkt odniesienia.',2:'Transformer rozważyłbym przy danych z wielu budynków.'},nie:['czas','mlp','sygnal','szybko'],
+ prep:'dodaję godzinę, dzień tygodnia i pogodę, żeby model znał powód zmian',mod:'boosting lub LSTM prognozuje każdą godzinę, a obok liczę prosty baseline',dec:'zwykła prognoza idzie do zamówienia, a ryzyko szczytu do zarządcy'},
+{id:'zgl',t:'Zgłoszenia klientów',x:'Dział pomocy przypisuje wiadomości do [[klasa|jednej z pięciu kategorii]]. Ma [[malo|400 opisanych wiadomości]]. [[ekspert|Dwie osoby co czwartą opisują inaczej]]. [[fn|Pominięta awaria krytyczna zatrzymuje firmę klienta]]. Pracownik [[tlum|podpisuje się pod przypisaniem]]. Obecnie działa [[reczne|lista słów, którą ktoś stale dopisuje]].',
+ k:[['tekst','slowa','slowa','slowa','stroj'],['duzo','malo','malo','malo'],['klasa','bert','bert','malo'],['klasa','klasa','fn','fn','acc'],['ekspert','ekspert','ekspert','ekspert','mon'],0,['odpow','tekst','tekst','nie'],['gt','gt','gt','gt']],
+ bo:{'0.1':'awaria i pytanie o fakturę używają innych słów','1.1':'jest tylko 400 wiadomości','2.0':'jest pięć kategorii','3.2':'pominięta awaria zatrzymuje firmę klienta','4.0':'dwie osoby co czwartą wiadomość opisują inaczej','6.0':'pracownik podpisuje się pod przypisaniem','7.1':'już dwie osoby różnią się co do czwartej części wiadomości'},
+ dop:{1:'Naiwny Bayes to dobra, bardzo prosta alternatywa dla tekstu.',2:'Duży model językowy pomógłby przy braku danych, ale jest droższy i wolniejszy.'},nie:['tlum','rzadkie','oper'],
+ prep:'usuwam podpisy i dane osobowe, żeby model uczył się treści',mod:'dostrojony BERT podaje kategorię i pewność',dec:'pewne wiadomości przypisuję od razu, a niepewne i możliwe awarie czyta człowiek'},
+{id:'szklarnia',t:'Szklarnia',zd:'do zdjęć liści',x:'System ocenia grządki: [[klasa|zdrowa, do obserwacji, do pilnej interwencji]]. Korzysta ze [[wiele|zdjęć liści, czujników wilgotności i badań gleby]]. [[brak|Badania gleby często brakuje]]. Są [[historia|pomiary każdej grządki z dwóch lat]], ale [[jedno|tylko z jednej szklarni]]. [[fn|Spóźniona interwencja oznacza utratę plonu]]. Ogrodnik [[tlum|odpowiada za plon i chce znać powód]]. W planach jest [[akcja|samoczynne dawkowanie nawozu, którego nie da się cofnąć]].',
+ k:[['obraz','faktura','faktura','faktura','stroj'],['moduly','tlum','tlum','tlum'],['klasa','fuzja','fuzja','brak'],['klasa','klasa','fn','fn','acc'],['jedno','jedno','jedno','jedno','mon'],0,['odpow','wiele','wiele','nie'],['auto','auto','auto','auto']],
+ bo:{'0.1':'chore liście zmieniają kolor i powierzchnię','1.1':'ogrodnik chce znać powód','2.0':'są trzy kategorie pilności','3.2':'pominięta interwencja oznacza utratę plonu','4.0':'wszystkie pomiary pochodzą z jednej szklarni','6.0':'ogrodnik odpowiada za plon','7.1':'nawozu nie da się cofnąć'},
+ dop:{1:'ANFIS pozwoliłby dostroić reguły na danych i zachować ich czytelność.',2:'Jedną sieć na wszystkie surowe dane odrzucam, bo źle znosi braki.'},nie:['tabela','sygnal','jakosc','malo'],
+ prep:'każde źródło przygotowuję osobno i liczę zmianę względem historii grządki, żeby różne skale się nie mieszały',mod:'osobne modele oceniają zdjęcia, pomiary i historię, a fuzja łączy ich wyniki',dec:'czytelne drzewo podaje kategorię pilności, a przy braku danych prosi o badanie'}
+];
+
+// ROZPOZNAJ PYTANIE: [treść, numer linii 0–7, po czym poznać]
+const Q=[
+['Wymień i omów techniki wyodrębniania cech, które można tu zastosować.',0,'„Techniki wyodrębniania cech” to klasyka, bez sieci.'],
+['Jakie klasyczne metody pozwolą znaleźć obiekt w tych danych? Na czym polegają?',0,'„Klasyczne metody” i „na czym polegają”: wymień i wyjaśnij.'],
+['Które ręcznie projektowane cechy najgorzej zniosą zmianę oświetlenia?',0,'Ręcznie projektowane cechy, więc klasyka i jej wady.'],
+['Jakie algorytmy klasyfikacyjne sprawdzą się na podstawie tych cech? Uzasadnij.',1,'Cechy już są, pytają o model, który decyduje.'],
+['Porównaj SVM i regresję logistyczną. Kiedy jeden przewyższa drugi?',1,'Porównanie modeli decyzyjnych: dane, wyjaśnienie, czas.'],
+['Jak zbudować finalny model, który wyda decyzję? Omów możliwe algorytmy.',1,'„Finalny model” i „decyzja”.'],
+['Jakie architektury zastąpiłyby obecne rozwiązanie? Uzasadnij wybór.',2,'„Architektury” oznaczają sieci neuronowe.'],
+['Kiedy U-Net będzie lepszy niż zwykła CNN?',2,'Porównanie sieci zaczynasz od postaci wyniku.'],
+['Jak sieci poradzą sobie z częściowym zasłonięciem obiektu?',2,'Pytanie o możliwości sieci i ograniczenie z opisu.'],
+['Które miary będą najbardziej adekwatne i dlaczego?',3,'„Miary” to metryki, a „dlaczego” to koszt błędu.'],
+['Co grozi, jeśli ocenimy system wyłącznie na podstawie precision?',3,'Jedna metryka: pokaż, co ukrywa.'],
+['Co oznacza niski recall w tym zastosowaniu?',3,'Interpretacja metryki przez koszt przeoczenia.'],
+['Jakie konsekwencje może mieć trening na danych z jednego źródła?',4,'„Konsekwencje” i ograniczone dane: linia zagrożeń.'],
+['Co się stanie, gdy system trafi do nowej lokalizacji?',4,'„Co się stanie, gdy” to przewidywanie skutków.'],
+['Po czym poznasz, że model po wdrożeniu przestaje działać dobrze?',4,'Pytanie o dryf i monitoring.'],
+['Zaproponuj kompletny przebieg przetwarzania, od danych do decyzji.',5,'„Kompletny przebieg” oznacza sześć etapów po kolei.'],
+['Jak połączyć wszystkie pomiary w jedną ocenę? Uzasadnij etapy.',5,'„Uzasadnij etapy”: przy każdym „żeby…”.'],
+['Na których etapach można poprawić jakość systemu?',5,'Przejdź po etapach i przy każdym wskaż pomiar jakości.'],
+['Czy użytkownik powinien rozumieć, skąd bierze się wynik?',6,'„Rozumieć” to interpretowalność.'],
+['Jakie techniki pomogą wyjaśnić decyzje modelu?',6,'„Wyjaśnić decyzje”: technika dobrana do danych.'],
+['Jak pogodzić dokładność z przejrzystością?',6,'Przejrzystość: sieci wydobywają cechy, a czytelny model decyduje.'],
+['Czy przy bezbłędnych pomiarach system mógłby działać całkiem sam?',7,'„Całkiem sam” to pytanie o autonomię.'],
+['Jak wiarygodnie ocenić model, gdy prawidłowa odpowiedź jest niepewna?',7,'„Prawidłowa odpowiedź niepewna” to pytanie o etykiety.'],
+['Które decyzje można oddać automatowi, a które nie?',7,'Granica automatyzacji: odwracalność i ryzyko.']
+];
