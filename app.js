@@ -277,13 +277,13 @@ $('dt1').onclick=runDay;$('dt3').onclick=()=>show('przypadki');
 const AL='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',zn=n=>AL[Math.max(0,Math.min(63,Math.round(n)||0))],HKL=H.map(h=>h.k),RKL=Object.keys(R);
 const podpis=(()=>{let h=7;for(const c of KARTY.join()+HKL.join()+RKL.join())h=(h*31+c.charCodeAt(0))>>>0;return zn(h&63)+zn(h>>6&63)+zn(h>>12&63)})();
 function koduj(){let k='',pu=0;const fl=()=>{while(pu){const n=Math.min(63,pu);k+='~'+zn(n);pu-=n}};
- for(const x of KARTY){const f=S.f[x];if(!f){pu++;continue}fl();k+=zn(f[0]+8*(S.z[x]||0))+zn(f[1])+zn(f[2])}fl();
+ for(const x of KARTY){const f=S.f[x];if(!f){pu++;continue}fl();k+=zn(f[0]+8*(S.z[x]||0))+zn(f[2])}fl();
  let h='';for(let i=0;i<HKL.length;i+=3)h+=zn([0,1,2].reduce((a,j)=>a+(S.h[HKL[i+j]]||0)*4**j,0));
  return [podpis,k,h,L.map((_,i)=>zn(S.p[i]||0)).join('')+L.map((_,i)=>zn(S.q[i]||0)).join('')+RKL.map(r=>zn(S.r[r]||0)).join(''),S.nd?zn(S.nd[0])+zn(S.nd[1]):''].join('.')}
 function dekoduj(t){const m=String(t).trim().match(/(?:p=)?([\w~.-]+)\s*$/),c=m?m[1].split('.'):[];if(c.length!==5)throw Error('To nie wygląda na kod postępów. Skopiuj go jeszcze raz w całości.');
  if(c[0]!==podpis)throw Error('Ten kod jest z innej wersji aplikacji. Otwórz ją na obu urządzeniach z internetem, odśwież i spróbuj ponownie.');
  const v=x=>AL.indexOf(x),o={f:{},z:{},h:{},p:{},q:{},r:{}},zle=()=>{throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.')};let i=0,n=0;
- while(i<c[1].length){if(c[1][i]==='~'){n+=v(c[1][i+1]||'');i+=2;continue}const x=c[1].slice(i,i+3);if(x.length<3||n>=KARTY.length)zle();const a=v(x[0]);o.f[KARTY[n]]=[Math.min(4,a&7),v(x[1]),v(x[2])];if(a>>3)o.z[KARTY[n]]=a>>3;n++;i+=3}
+ while(i<c[1].length){if(c[1][i]==='~'){n+=v(c[1][i+1]||'');i+=2;continue}const x=c[1].slice(i,i+2);if(x.length<2||n>=KARTY.length)zle();const a=v(x[0]),w=Math.min(4,a&7),l=v(x[1]);o.f[KARTY[n]]=[w,l+INT[w],l];if(a>>3)o.z[KARTY[n]]=a>>3;n++;i+=2}
  if(n!==KARTY.length||c[2].length!==Math.ceil(HKL.length/3)||c[3].length!==L.length*2+RKL.length)zle();
  HKL.forEach((k,j)=>{const w=v(c[2][j/3|0])>>2*(j%3)&3;if(w)o.h[k]=w});L.forEach((_,j)=>{o.p[j]=Math.min(6,v(c[3][j]));o.q[j]=Math.min(3,v(c[3][L.length+j]))});RKL.forEach((k,j)=>{o.r[k]=Math.min(3,v(c[3][2*L.length+j]))});
  if(c[4].length===2)o.nd=[v(c[4][0]),v(c[4][1])];return o}
