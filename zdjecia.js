@@ -32,6 +32,7 @@ const ZDJ={
  "kombajn": "Jabłka w sadzie w dzień i nocą przy lampie. Zwróć uwagę na liście i różne kolory owoców.",
  "grzyby": "Dwa podobne grzyby, każdy z góry i z boku. Porównaj kapelusze, a potem spód i podstawę trzonu.",
  "rafa": "Trzy zdjęcia tej samej rafy. Zwróć uwagę na kolor wody i na to, jak jasny jest piasek obok koralowca.",
+ "rys": "Cztery nocne kadry z fotopułapki. Sprawdź, na których jest zwierzę, a na których tylko las.",
  "syrena": "Obraz dźwięku z ulicy: szum aut, klakson i syrena. Zobacz, które linie leżą płasko, a które falują.",
  "rozmowy": "Nagranie i zapis rozmowy z infolinią. Czy z samych słów klienta widać, w jakim jest nastroju?",
  "mieszkania": "Sześć ofert mieszkań. Porównaj cenę z metrażem w każdym wierszu.",
@@ -42,5 +43,6 @@ const ZDJ={
  "komorki": "Barwione komórki pod mikroskopem. Zobacz, gdzie się stykają i jak zmienia się jasność tła.",
  "sejsmo": "Dwa zapisy drgań: trzęsienie ziemi i przejazd ciężarówki. Porównaj, jak się zaczynają.",
  "krowy": "Jedna krowa: zdjęcie z obory, ruch z obroży i dzienny udój. Zwróć uwagę na przerwy w danych.",
+ "dym": "Trzy widoki z wież nad lasem. Porównaj smugę, mgłę i chmurę: kształt, brzegi i miejsce.",
  "faktury": "Trzy faktury o różnym układzie, jedna krzywa i pognieciona. Poszukaj nazw towarów."
 };
