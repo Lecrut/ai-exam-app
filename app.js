@@ -284,12 +284,12 @@ class Scena{
  czysc(){cancelAnimationFrame(this.a);this.m.clear();this.s.replaceChildren()}
 }
 function rysuj({n,k,v}){n.setAttribute('opacity',v.op.toFixed(3));if(k==='path'){n.setAttribute('d','M'+v.q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));n.setAttribute('stroke-width',v.w)}else for(const a in v)if(a!=='op'&&a!=='ob')n.setAttribute(a==='w'?'stroke-width':a,v[a].toFixed(2))}
-const KOL=['Metryki','Gdy wynikiem','Klasyfikacja','Dlaczego wygrały','Jak nauczyć','Znaleźć obiekt','Tekst i ciągi','LLM-y','Jak ocenić model','Etykietowanie','Co się psuje','Dlaczego model','Statystyka','Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk','Grupowanie','Jak ścisnąć','Autoenkodery','Tworzenie nowych','Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy','Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4'].map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0);
+const SEK=[['Podstawy',4,['Metryki','Gdy wynikiem','Klasyfikacja','Grupowanie','Jak ścisnąć','Statystyka','Etykietowanie']],['Obraz i dźwięk bez sieci',3,['Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk']],['Sieci neuronowe',4,['Dlaczego wygrały','Jak nauczyć','Znaleźć obiekt','Tekst i ciągi','Autoenkodery','Tworzenie nowych']],['Modele językowe',2,['LLM-y','Jak ocenić model']],['Ryzyko i wyjaśnianie',2,['Co się psuje','Dlaczego model']],['Pozostałe przedmioty',2,['Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy']],['Dodatkowe',.3,['Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4']]].map(([n,w,l])=>[n,w,l.map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0)]),KOL=SEK.flatMap(s=>s[2]);
 const LEK=KOL.flatMap(i=>DR[i].s.map((_,j)=>[i,j])),lid=([i,j])=>i+'.'+j,byla=x=>!!S.l[lid(x)],kolej=i=>LEK.find(x=>x[0]===i&&!byla(x)),
-// losowy dział z ośmiu najbliższych, w dziale po kolei; wynik stały, dopóki nie zrobisz lekcji albo nie wylosujesz innej
-nastL=()=>{let d=KOL.filter(kolej).slice(0,8);if(d.length>1)d=d.filter(i=>i!==S.ost);if(!d.length)return;
+// losowa grupa, w niej jeden z pięciu najbliższych działów, w dziale po kolei; wynik stały, dopóki nie zrobisz lekcji albo nie wylosujesz innej
+nastL=()=>{let d=SEK.flatMap(([,w,l])=>{const q=l.filter(kolej).slice(0,5);return q.map(i=>[i,w/q.length])});if(d.length>1)d=d.filter(x=>x[0]!==S.ost);if(!d.length)return;
  let h=2166136261;for(const c of `${dzien()}|${Object.keys(S.l).length}|${S.los||0}`)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h=(h^h>>>13)>>>0;
- const w=d.map((_,j)=>12-j);let r=h/2**32*w.reduce((a,b)=>a+b,0);return kolej(d[w.findIndex(x=>(r-=x)<0)]??d[0])},nazL=([i,j])=>dn(DR[i].s[j]);
+ const w=d.map(x=>x[1]);let r=h/2**32*w.reduce((a,b)=>a+b,0);return kolej((d[w.findIndex(x=>(r-=x)<0)]??d[0])[0])},nazL=([i,j])=>dn(DR[i].s[j]);
 const scenaL=([i,j])=>{const s=DR[i].s[j];return s[3]?SC[s[3]]:SC[s[0]]};
 const zdania=t=>String(t).split(/(?<=[.?!”])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„])/).filter(Boolean);
 const przyst=([i,j])=>{const d=DR[i].s,a=Math.max(0,Math.min(j-1,d.length-3)),q=d.slice(a,a+3);return [{i:'l',k:'line',n:{x1:50,y1:100,x2:270,y2:100},f:'y',w:9,o:1},...q.flatMap((s,k)=>{const x=q.length<2?160:50+k*220/(q.length-1),t=a+k===j;return [{i:'c'+k,k:'circle',n:{cx:x,cy:100,r:t?17:10},f:t?'a':a+k<j?'g':'n',o:1}]}),{i:'t',k:'text',n:{x:160,y:52,'font-size':19},f:'k',o:1,s:dn(d[j]).length>34?dn(d[j]).slice(0,33)+'…':dn(d[j]),a:'middle'}]};
@@ -320,7 +320,12 @@ addEventListener('keydown',e=>{if($('lekcja').hidden||$('dlg').open||e.target.id
 
 // MAPA działów
 let otw=-1;
-function drawMapa(){const n=nastL();if(otw<0&&n)otw=n[0];$('mp').innerHTML=KOL.map(i=>{const d=DR[i],q=d.s.map((_,j)=>byla([i,j])),b=q.filter(Boolean).length;return `<div class="dz${b===q.length?' gotowe':''}"><button class="dzn" data-dz="${i}" aria-expanded="${i===otw}"><b>${d.t}</b><span class="kr" aria-hidden="true">${q.map(x=>`<i class="${x?'b':''}"></i>`).join('')}</span><small>${b} z ${q.length}</small></button>${i===otw?`<div class="dzl">${d.s.map((s,j)=>`<button data-le="${i}.${j}" class="${q[j]?'b':n&&n[0]===i&&n[1]===j?'ter':''}">${dn(s)}</button>`).join('')}</div>`:''}</div>`}).join('')}
+const nagie=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[-‑–]/g,' ');
+function drawMapa(){const n=nastL(),f=nagie($('mq').value.trim());
+ if(f){const l=LEK.filter(([i,j])=>{const s=DR[i].s[j],h=HK[s[0]];const z=' '+nagie(nazL([i,j])+' '+h.n+' '+h.r.replace(/\\p\{L\}[*+]|[\\()?:[\]]/g,'').replace(/\|/g,' '));return z.includes(' '+f)||f.length>3&&z.replace(/ /g,'').includes(f.replace(/ /g,''))&&!/^[a-z]+$/.test(f)||z.split(' ').some((_,k,a)=>a.slice(k,k+3).join('').startsWith(f.replace(/ /g,'')))});
+  $('mp').innerHTML=l.length?`<div class="dzl szuk">${l.map(x=>`<button data-le="${lid(x)}" class="${byla(x)?'b':''}">${nazL(x)}<small>${DR[x[0]].t}</small></button>`).join('')}</div>`:'<p>Nie ma takiej lekcji. Sprawdź inną nazwę albo zajrzyj do Słownika w „Więcej”.</p>';return}
+ $('mp').innerHTML=SEK.map(([g,,l])=>`<h3 class="sek">${g}</h3>`+l.map(i=>{const d=DR[i],q=d.s.map((_,j)=>byla([i,j])),b=q.filter(Boolean).length;return `<div class="dz${b===q.length?' gotowe':''}"><button class="dzn" data-dz="${i}" aria-expanded="${i===otw}"><b>${d.t}</b><span class="co2">${d.s.map(dn).map(x=>x.replace(/ \(.*/,'')).join(', ')}</span><span class="kr" aria-hidden="true">${q.map(x=>`<i class="${x?'b':''}"></i>`).join('')}</span><small>${b} z ${q.length}</small></button>${i===otw?`<div class="dzl">${d.s.map((s,j)=>`<button data-le="${i}.${j}" class="${q[j]?'b':n&&n[0]===i&&n[1]===j?'ter':''}">${dn(s)}</button>`).join('')}</div>`:''}</div>`}).join('')).join('')}
+$('mq').oninput=drawMapa;
 $('mp').onclick=e=>{const a=e.target.closest('[data-dz]'),b=e.target.closest('[data-le]');if(a){const i=+a.dataset.dz;otw=otw===i?-2:i;drawMapa();$('mp').querySelector(`[data-dz="${i}"]`).focus({preventScroll:true})}if(b)lekcja(b.dataset.le.split('.').map(Number))};
 
 // NAUKA: zawsze jedna rzecz do zrobienia teraz
