@@ -1,5 +1,20 @@
 // przykładowe dane do przypadków; obrazki wygenerowane, nie są prawdziwymi zdjęciami
 const ZDJ={
+ "sortownia": "Cztery ujęcia taśmy z odpadami. Zwróć uwagę na światło i na przedmioty podobne do baterii.",
+ "pole": "Cztery zdjęcia pszenicy z drona. Porównaj żółte i brązowe plamy przy różnym świetle.",
+ "butelki": "Trzy butelki na taśmie. Zwróć uwagę na odblaski, krople, kształt i cienkie linie na szkle.",
+ "silnik": "Drgania dwóch silników i ich temperatura. Porównaj przebiegi i zobacz, czego brakuje.",
+ "las": "Obraz dźwięku z dwóch nagrań w lesie: jaśniej znaczy głośniej. Porównaj kształty linii.",
+ "droga": "Ta sama kamera w dzień i po zmroku. Zwróć uwagę, jak dobrze widać rowerzystów.",
+ "przelew": "Historia przelewów jednego klienta. Porównaj godziny, kwoty, odbiorców i urządzenia.",
+ "energia": "Zużycie prądu w biurowcu godzina po godzinie. Porównaj kolejne dni i wysokość szczytów.",
+ "zgl": "Trzy wiadomości i kategorie nadane przez dwie osoby. Sprawdź, gdzie osoby się różnią.",
+ "szklarnia": "Zdjęcia liści z grządek A3, B7 i C2 oraz ich pomiary. Zwróć uwagę na puste pola.",
+ "most": "Cztery ujęcia betonu. Zwróć uwagę, jak podobne są rysy, zacieki i spoiny.",
+ "ule": "Obraz dźwięku z dwóch uli: jaśniej znaczy głośniej. Porównaj wysokość i układ pasm.",
+ "znamiona": "U góry zdjęcia z dermatoskopu, na dole z telefonu. Porównaj ostrość, światło i skórę.",
+ "zegarek": "Sygnał z czujnika tętna u trzech osób. Porównaj odstępy między szczytami i zakłócenia.",
+ "turbina": "Pięć lat drgań dwóch turbin i siła wiatru. Porównaj, co działo się przed końcem pracy łożyska.",
  "piekarnia": "Sprzedaż bułek w jednym sklepie. Zwróć uwagę na rok 2020 i na dni, gdy słupek sięga kreski.",
  "opinie": "Trzy opinie o tym samym czajniku. Porównaj, jak są napisane.",
  "umowy": "Fragmenty dwóch umów najmu: plik tekstowy i skan. Porównaj ich czytelność.",
@@ -23,7 +38,9 @@ const ZDJ={
  "kredyt": "Sześć wniosków o pożyczkę. Zwróć uwagę na puste pola w ostatniej kolumnie.",
  "rowery": "Liczba rowerów na stacji przez trzy dni. Zobacz, jak długo wykres leży na zerze.",
  "dezinfo": "Trzy wpisy z sieci. Porównaj ton, źródło i to, co da się sprawdzić.",
+ "tory": "Widok z kabiny pociągu: mglisty zmierzch i pogodny dzień. Przyjrzyj się okolicy szyn.",
  "komorki": "Barwione komórki pod mikroskopem. Zobacz, gdzie się stykają i jak zmienia się jasność tła.",
  "sejsmo": "Dwa zapisy drgań: trzęsienie ziemi i przejazd ciężarówki. Porównaj, jak się zaczynają.",
+ "krowy": "Jedna krowa: zdjęcie z obory, ruch z obroży i dzienny udój. Zwróć uwagę na przerwy w danych.",
  "faktury": "Trzy faktury o różnym układzie, jedna krzywa i pognieciona. Poszukaj nazw towarów."
 };
