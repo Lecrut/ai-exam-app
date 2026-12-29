@@ -228,7 +228,7 @@ const blad=k=>{S.z[k]=Math.min(7,(S.z[k]||0)+1);if(S.f[k])S.f[k]=[0,dzien(),dzie
 function nowyStan(k,oc,powrot){const f=S.f[k],t=dzien(),b=oc===0?0:oc===1?1:powrot?1:f?Math.min(4,f[0]+1):2;return [b,t+INT[b],t]}
 
 let kol=[],kp=0,odkr=false,wroc=new Set(),wyn=[0,0,0];
-function zacznijKarty(l){kol=l.slice(0,10);kp=0;wroc=new Set();wyn=[0,0,0];if(kol.length){show('karty');karta()}}
+function zacznijKarty(l){kol=mix(l).slice(0,10);kp=0;wroc=new Set();wyn=[0,0,0];if(kol.length){show('karty');karta()}}
 function karta(){
  odkr=false;$('kb').style.width=kp/kol.length*100+'%';$('kc').textContent=kp<kol.length?`${kp+1} z ${kol.length}`:'';
  if(kp>=kol.length)return koniecKart();
@@ -284,7 +284,11 @@ class Scena{
 }
 function rysuj({n,k,v}){n.setAttribute('opacity',v.op.toFixed(3));if(k==='path'){n.setAttribute('d','M'+v.q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));n.setAttribute('stroke-width',v.w)}else for(const a in v)if(a!=='op'&&a!=='ob')n.setAttribute(a==='w'?'stroke-width':a,v[a].toFixed(2))}
 const KOL=['Metryki','Gdy wynikiem','Klasyfikacja','Dlaczego wygrały','Jak nauczyć','Znaleźć obiekt','Tekst i ciągi','LLM-y','Jak ocenić model','Etykietowanie','Co się psuje','Dlaczego model','Statystyka','Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk','Grupowanie','Jak ścisnąć','Autoenkodery','Tworzenie nowych','Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy','Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4'].map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0);
-const LEK=KOL.flatMap(i=>DR[i].s.map((_,j)=>[i,j])),lid=([i,j])=>i+'.'+j,byla=x=>!!S.l[lid(x)],nastL=()=>LEK.find(x=>!byla(x)),nazL=([i,j])=>dn(DR[i].s[j]);
+const LEK=KOL.flatMap(i=>DR[i].s.map((_,j)=>[i,j])),lid=([i,j])=>i+'.'+j,byla=x=>!!S.l[lid(x)],kolej=i=>LEK.find(x=>x[0]===i&&!byla(x)),
+// losowy dział z ośmiu najbliższych, w dziale po kolei; wynik stały, dopóki nie zrobisz lekcji albo nie wylosujesz innej
+nastL=()=>{let d=KOL.filter(kolej).slice(0,8);if(d.length>1)d=d.filter(i=>i!==S.ost);if(!d.length)return;
+ let h=2166136261;for(const c of `${dzien()}|${Object.keys(S.l).length}|${S.los||0}`)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h=(h^h>>>13)>>>0;
+ const w=d.map((_,j)=>12-j);let r=h/2**32*w.reduce((a,b)=>a+b,0);return kolej(d[w.findIndex(x=>(r-=x)<0)]??d[0])},nazL=([i,j])=>dn(DR[i].s[j]);
 const scenaL=([i,j])=>{const s=DR[i].s[j];return s[3]?SC[s[3]]:SC[s[0]]};
 const zdania=t=>String(t).split(/(?<=[.?!”])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„])/).filter(Boolean);
 const przyst=([i,j])=>{const d=DR[i].s,a=Math.max(0,Math.min(j-1,d.length-3)),q=d.slice(a,a+3);return [{i:'l',k:'line',n:{x1:50,y1:100,x2:270,y2:100},f:'y',w:9,o:1},...q.flatMap((s,k)=>{const x=q.length<2?160:50+k*220/(q.length-1),t=a+k===j;return [{i:'c'+k,k:'circle',n:{cx:x,cy:100,r:t?17:10},f:t?'a':a+k<j?'g':'n',o:1}]}),{i:'t',k:'text',n:{x:160,y:52,'font-size':19},f:'k',o:1,s:dn(d[j]).length>34?dn(d[j]).slice(0,33)+'…':dn(d[j]),a:'middle'}]};
@@ -304,12 +308,12 @@ function pytL(){const [i,j]=le,d=DR[i],s=d.s[j],h=HK[s[0]],zaw=!!s[3]||j%2===1&&
  else op=[h.c,...mix(H.filter(y=>y.k!==h.k&&y.g===h.g&&!h.z.includes(y.k))).concat(mix(H.filter(y=>y.g!==h.g))).slice(0,2).map(y=>y.c)];
  $('lg').hidden=true;$('lq').hidden=false;$('lq').innerHTML=`<p class="ask">${zaw?(j===d.s.length-1?`O czym pamiętać przy: ${dn(s)}?`:`Gdzie zawodzi: ${dn(s)}?`):`Co pasuje do: ${dn(s)}?`}</p><div class="opt">${mix(op).map(o=>`<button data-ok="${o===op[0]?1:0}">${zaw?zdania(o)[0]:o}</button>`).join('')}</div><p id="lo" aria-live="polite"></p>`;
  $('lq').querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.ok==='0'){lblad++;b.disabled=true;b.classList.add('bad');$('lo').textContent='To opis czegoś innego. Spróbuj jeszcze raz.';return}b.classList.add('good');for(const y of $('lq').querySelectorAll('.opt button'))y.disabled=true;konL()};scrollTo(0,0)}
-function konL(){const [i,j]=le,s=DR[i].s[j],t=dzien(),nowa=!byla(le);
+function konL(){const [i,j]=le,d=DR[i].s,s=d[j],t=dzien(),nowa=!byla(le);
  for(const k of ['h:'+s[0],...(j<DR[i].s.length-1?['d:'+i+'.'+j]:[])])if(!S.f[k])S.f[k]=[1,t+1,t];
- if(nowa){S.nd=[t,wzietych()+1];S.l[lid(le)]=1}S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
- const m=LEK.findIndex(y=>y[0]===i&&y[1]===j),n=LEK.slice(m+1).find(y=>!byla(y))||nastL();
- $('lo').innerHTML=`<b>Dobrze!</b> ${n&&n[0]===i&&n[1]===j+1?'Na ten kłopot odpowiada następna lekcja.':'Ta lekcja wróci jutro w powtórkach.'}`;
- $('lo').insertAdjacentHTML('afterend',`<div class="acts">${n?`<button class="go" id="ld">Dalej: ${nazL(n)}</button>`:''}<button id="lh">Na dziś starczy</button></div>`);if(n){$('ld').onclick=()=>lekcja(n);$('ld').focus({preventScroll:true})}$('lh').onclick=()=>show('dzis')}
+ if(nowa){S.nd=[t,wzietych()+1];S.l[lid(le)]=1}S.ost=i;S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
+ const n=nastL(),k=j<d.length-1?[i,j+1]:null;
+ $('lo').innerHTML=`<b>Dobrze!</b> ${k?`Tam, gdzie to zawodzi, pomaga: ${nazL(k)}.`:'Koniec tego działu.'}`;
+ $('lo').insertAdjacentHTML('afterend',`<div class="acts">${n?`<button class="go" id="ld">Losowa: ${nazL(n)}</button>`:''}${k&&!(n&&lid(n)===lid(k))?`<button id="lkk">Ciąg dalszy: ${nazL(k)}</button>`:''}<button id="lh">Na dziś starczy</button></div>`);if(n){$('ld').onclick=()=>lekcja(n);$('ld').focus({preventScroll:true})}if($('lkk'))$('lkk').onclick=()=>lekcja(k);$('lh').onclick=()=>show('dzis')}
 $('ld0').onclick=()=>{if(ek<ekr.length-1){ek++;ekran()}};$('lw').onclick=()=>{if(ek){ek--;ekran()}};$('lx').onclick=()=>show('dzis');$('li').onclick=()=>pojecie(DR[le[0]].s[le[1]][0]);
 addEventListener('keydown',e=>{if($('lekcja').hidden||$('dlg').open||e.target.id==='lr')return;if(e.key==='ArrowRight'&&!ekr[ek].p){ek++;ekran()}if(e.key==='ArrowLeft'&&ek){ek--;ekran()}});
 
@@ -323,7 +327,7 @@ const celL=()=>{const z=LEK.filter(x=>!byla(x)).length,w=wzietych(),d=EGZ-dzien(
 function drawDzis(){const n=EGZ-dzien(),pow=naDzis().length,c=celL(),w=wzietych(),x=nastL(),zl=LEK.filter(byla).length,fin=n>0&&n<=3;
  $('dd').textContent=n>1?`${n} dni do egzaminu`:n===1?'Egzamin jest jutro':n===0?'Egzamin jest dziś. Powodzenia!':'Nauka na dziś';
  const T1=pow?['Najpierw powtórki',karty(pow),`Około ${Math.max(1,Math.round(pow/6))} min`,'Zacznij',()=>zacznijKarty(naDzis())]:w<c&&x?[DR[x[0]].t,nazL(x),'Około 1 min','Zacznij lekcję',()=>lekcja(x)]:fin||!x?['Ostatnie dni','Całe przypadki','Nowych lekcji już nie ma w planie','Wybierz przypadek',()=>show('przypadki')]:['Na dziś zrobione','Brawo!',`Następna lekcja: ${nazL(x)}`,'Jeszcze jedna lekcja',()=>lekcja(x)];
- $('dg0').innerHTML=`<small>${T1[0]}</small><b class="ile">${T1[1]}</b><p>${T1[2]}</p><button class="go" id="dr1">${T1[3]}</button>`;$('dr1').onclick=T1[4];
+ $('dg0').innerHTML=`<small>${T1[0]}</small><b class="ile">${T1[1]}</b><p>${T1[2]}</p><button class="go" id="dr1">${T1[3]}</button>${!pow&&x&&!fin&&KOL.filter(kolej).length>2?'<button id="drl">Wylosuj inną</button>':''}`;if($('drl'))$('drl').onclick=()=>{const b=lid(nastL());for(let a=0;a<30;a++){S.los=(S.los||0)+1;if(lid(nastL())!==b)break}save();drawDzis();$('drl').focus({preventScroll:true})};$('dr1').onclick=T1[4];
  $('dp0').innerHTML=`<div class="dzien"><span class="${pow?'':'b'}">Powtórki<b>${pow?pow:'✓'}</b></span><span class="${w>=c?'b':''}">Lekcje dziś<b>${w>=c?'✓':w+' z '+c}</b></span><span>Wszystkie lekcje<b>${zl} z ${LEK.length}</b></span></div>`;
  const sl=Object.entries(S.z).filter(([k,v])=>v>0&&KARTY.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('ds').innerHTML=sl.length?`<h2>Najczęściej mylisz</h2><div class="sla">${sl.map(([k])=>`<button data-sl="${k}">${nazwaK(k)}</button>`).join('')}</div>`:'';
