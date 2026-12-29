@@ -6,7 +6,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 const dzis=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 // STAN: p[linia] = zaliczone przystanki 0–6, r[odruch] = 0–3, q[linia] = rozpoznawanie 0–3, dni = ile treningów danego dnia
-let S={p:{},r:{},q:{},h:{},dni:{},k:0,od:{},f:{},z:{},l:{},cp:{},nd:null};
+let S={p:{},r:{},q:{},h:{},dni:{},k:0,od:{},f:{},z:{},l:{},cp:{},st:{},nd:null};
 try{S={...S,...JSON.parse(localStorage.getItem('trener-ml')||'{}')}}catch(e){}
 let ref=null,wait=0;
 const local=()=>{try{localStorage.setItem('trener-ml',JSON.stringify(S))}catch(e){}};
@@ -73,7 +73,7 @@ function sesja(){
  const r=Object.keys(R).sort((a,b)=>a0[a]-a0[b]).slice(0,6);
  const li=[...L.keys()].map(i=>[w(S.q)(i),i]).sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1]);
  const lp=[...L.keys()].map(i=>[w(S.p)(i),i]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);
- return [...r.map(k=>({t:'r',k})),...li.map(l=>({t:'q',i:mix(Q.map((x,i)=>i).filter(i=>Q[i][1]===l))[0]})),...hasla(H.filter(h=>h.zr),3),...lp.map(l=>({t:'l',l,c:nextCase(l)}))];
+ return [...r.map(k=>({t:'r',k})),...li.map(l=>({t:'q',i:mix(Q.map((x,i)=>i).filter(i=>Q[i][1]===l))[0]})),...losSt(2),...hasla(H.filter(h=>h.zr),3),...lp.map(l=>({t:'l',l,c:nextCase(l)}))];
 }
 let a0={};
 function begin(items,f){q=items;pos=0;full=f||null;log={ok:0,all:0,slow:0,bad:[]};show('gra');step()}
@@ -81,13 +81,22 @@ function runDay(){a0=Object.fromEntries(Object.keys(R).map(k=>[k,(S.r[k]||0)+Mat
 function step(){
  stopClock();$('bar').style.width=pos/q.length*100+'%';$('cnt').textContent=pos<q.length?`${pos+1} z ${q.length}`:'';
  if(pos>=q.length)return koniec();
- const x=q[pos];({o:opis,r:odruch,q:pytanie,h:haslo,l:linia})[x.t](x);scrollTo(0,0);
+ const x=q[pos];({o:opis,s:strata,r:odruch,q:pytanie,h:haslo,l:linia})[x.t](x);scrollTo(0,0);
 }
 const next=()=>{pos++;step()};
 const zalicz=(ok,co)=>{log.all++;if(ok)log.ok++;else if(!log.bad.includes(co))log.bad.push(co)};
 
 const poZdaniu=t=>t.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/);
 const foto=c=>ZDJ[c.id]?`<figure class="fot"><button data-foto="${c.id}" aria-label="Powiększ obrazek"><img src="zdj/${c.id}.webp" width="960" height="600" alt="${ZDJ[c.id].replace(/"/g,'&quot;')}"></button><figcaption>${ZDJ[c.id]}</figcaption></figure>`:'';
+// dobór funkcji straty: krótkie pytanie (j) albo przypadek (c)
+const zadSt=()=>[...SQ.map((_,j)=>({t:'s',j})),...C.filter(c=>SC2[c.id]).map(c=>({t:'s',c}))],klSt=x=>x.c?x.c.id:'q'+x.j;
+const losSt=n=>zadSt().map(x=>[(S.st[klSt(x)]||0)+Math.random()*.9+(x.c?.25:0),x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+const sciaga=()=>`<details class="opisz scg"><summary>Ściąga: jaki problem, jaka strata</summary><div class="res"><table>${SCIAGA.map(([a,b])=>`<tr><td>${a}</td><td><b>${ST[b][0]}</b><small>wyjście: ${ST[b][1]}</small></td></tr>`).join('')}</table></div></details>`;
+function strata(x){const {c,j}=x,s=c?[null,SC2[c.id][0],SZLE[SC2[c.id][0]],cap(SC2[c.id][1])+'.']:SQ[j],k=s[1],h=HK[k];
+ $('pole').innerHTML=(c?(full?zwin(caseHtml(c,'',1)):caseHtml(c,'')):`<div class="case jed"><small>Zadanie</small><p>${s[0]}</p></div>`)+`<p class="ask">${c?'Jaką funkcją straty uczysz sieć?':'Którą funkcję straty wybierasz?'}</p><div class="opt">${mix([k,...s[2]]).map(y=>`<button id="o-${y}" data-k="${y}">${ST[y][0]}</button>`).join('')}</div><div class="fb" id="fb" hidden></div>`;
+ klik(b=>{const ok=b.dataset.k===k;S.st[klSt(x)]=ok?Math.min(3,(S.st[klSt(x)]||0)+1):0;zalicz(ok,'strata: '+ST[k][0]);
+  const f=full&&c&&full.find(y=>y[0]===2);if(f)f[1]+=` Sieć uczę stratą: ${ST[k][0]}, bo ${SC2[c.id][1]}.`;save();
+  return [k,`${ok?'<b>Dobrze.</b>':`<b>Lepiej: ${ST[k][0]}.</b>`} ${s[3]}<br><br><span class="egz">Na wyjściu sieci: ${ST[k][1]}.${h?` Wzór: ${h.w}`:''}</span>`]})}
 function opis({c}){const z=poZdaniu(c.x).map(t=>t.replace(/\[\[\w+\|(.+?)\]\]/g,'$1'));let n=1;
  const r=()=>{$('pole').innerHTML=`<p class="ask">${c.t}</p>${foto(c)}<div class="zd">${z.slice(0,n).map((t,i)=>`<p class="${i===n-1?'ter':''}">${t}</p>`).join('')}</div><div class="acts"><button class="go" id="zn">${n<z.length?'Dalej':'Mam. Zaczynamy pytania'}</button></div>`;
   $('zn').onclick=()=>{if(n<z.length){n++;r();$('zn').scrollIntoView({block:'nearest'})}else next()};$('zn').focus({preventScroll:true})};r()}
@@ -201,7 +210,7 @@ $('schemat').addEventListener('click',e=>{const b=e.target.closest('button');if(
  if(b.dataset.s){sl=+b.dataset.s;drawSch();$(id).focus({preventScroll:true})}
  else if(b.dataset.i){przed=[...sw[sl]];sw[sl][+b.dataset.i]=b.dataset.k;drawSch();$(id).focus({preventScroll:true})}});
 const drawCp=()=>$('cp').innerHTML=C.map(c=>`<button id="p-${c.id}" data-c="${c.id}" class="${S.cp[c.id]?'zrob':''}">${ZDJ[c.id]?`<img src="zdj/${c.id}.webp" width="960" height="600" loading="lazy" alt="">`:''}<b>${c.t}</b>${c.x.replace(/\[\[\w+\|(.+?)\]\]/g,'$1').split('. ')[0]}.</button>`).join('');
-$('cp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=C.find(y=>y.id===b.dataset.c);begin([{t:'o',c},...sig(c).map(k=>({t:'r',k,c})),...L.map((_,l)=>({t:'l',l,c,guide:true}))],[])};
+$('cp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=C.find(y=>y.id===b.dataset.c);begin([{t:'o',c},...sig(c).map(k=>({t:'r',k,c})),...L.flatMap((_,l)=>l===2?[{t:'l',l,c,guide:true},{t:'s',c}]:[{t:'l',l,c,guide:true}])],[])};
 
 // widoki
 // Co z czego wynika
@@ -284,7 +293,7 @@ class Scena{
  czysc(){cancelAnimationFrame(this.a);this.m.clear();this.s.replaceChildren()}
 }
 function rysuj({n,k,v}){n.setAttribute('opacity',v.op.toFixed(3));if(k==='path'){n.setAttribute('d','M'+v.q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));n.setAttribute('stroke-width',v.w)}else for(const a in v)if(a!=='op'&&a!=='ob')n.setAttribute(a==='w'?'stroke-width':a,v[a].toFixed(2))}
-const SEK=[['Podstawy',4,['Metryki','Gdy wynikiem','Klasyfikacja','Grupowanie','Jak ścisnąć','Statystyka','Etykietowanie']],['Obraz i dźwięk bez sieci',3,['Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk']],['Sieci neuronowe',4,['Dlaczego wygrały','Jak nauczyć','Znaleźć obiekt','Tekst i ciągi','Autoenkodery','Tworzenie nowych']],['Modele językowe',2,['LLM-y','Jak ocenić model']],['Ryzyko i wyjaśnianie',2,['Co się psuje','Dlaczego model']],['Pozostałe przedmioty',2,['Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy']],['Dodatkowe',.3,['Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4']]].map(([n,w,l])=>[n,w,l.map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0)]),KOL=SEK.flatMap(s=>s[2]);
+const SEK=[['Podstawy',4,['Metryki','Gdy wynikiem','Klasyfikacja','Grupowanie','Jak ścisnąć','Statystyka','Etykietowanie']],['Obraz i dźwięk bez sieci',3,['Znaleźć kształt','Opisać powierzchnię','Wyciąć obiekt','Śledzić ruch','Dźwięk']],['Sieci neuronowe',4,['Dlaczego wygrały','Jak nauczyć','Funkcja straty','Znaleźć obiekt','Tekst i ciągi','Autoenkodery','Tworzenie nowych']],['Modele językowe',2,['LLM-y','Jak ocenić model']],['Ryzyko i wyjaśnianie',2,['Co się psuje','Dlaczego model']],['Pozostałe przedmioty',2,['Myśleć','Reguły','Uczyć się na','Uczyć wprost','Szukać minimum','Algorytmy']],['Dodatkowe',.3,['Dodatkowe hasła 1','Dodatkowe hasła 2','Dodatkowe hasła 3','Dodatkowe hasła 4']]].map(([n,w,l])=>[n,w,l.map(x=>DR.findIndex(d=>d.t.startsWith(x))).filter(i=>i>=0)]),KOL=SEK.flatMap(s=>s[2]);
 const LEK=KOL.flatMap(i=>DR[i].s.map((_,j)=>[i,j])),lid=([i,j])=>i+'.'+j,byla=x=>!!S.l[lid(x)],kolej=i=>LEK.find(x=>x[0]===i&&!byla(x)),
 // losowa grupa, w niej jeden z pięciu najbliższych działów, w dziale po kolei; wynik stały, dopóki nie zrobisz lekcji albo nie wylosujesz innej
 nastL=()=>{let d=SEK.flatMap(([,w,l])=>{const q=l.filter(kolej).slice(0,5);return q.map(i=>[i,w/q.length])});if(d.length>1)d=d.filter(x=>x[0]!==S.ost);if(!d.length)return;
@@ -390,6 +399,7 @@ $('mot').onclick=()=>{D.dataset.theme=ciemny()?'light':'dark';try{localStorage.s
 // OBRAZKI do przypadków
 document.addEventListener('click',e=>{const b=e.target.closest('[data-foto]');if(!b)return;const d=$('pow'),k=b.dataset.foto;d.querySelector('img').src=`zdj/${k}.webp`;d.querySelector('img').alt=ZDJ[k];d.querySelector('p').textContent=ZDJ[k];d.showModal()});
 $('pow').onclick=e=>{if(e.target===$('pow')||e.target.tagName!=='P')$('pow').close()};
+$('str10').onclick=()=>begin(losSt(10));$('scg').innerHTML=sciaga();
 
 const V=['dzis','mapa','start','schemat','przypadki','droga','slownik','postep','wiecej'],GL={schemat:'wiecej',droga:'wiecej',postep:'wiecej',slownik:'wiecej'};
 function show(v){stopClock();stan();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
@@ -399,7 +409,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)
 $('dpw').onchange=e=>{dk=+e.target.value;dz=0;drawDr()};$('przw').onchange=e=>{prz=e.target.value;drawSl()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dzis').hidden)drawDzis()});
 $('run').onclick=runDay;$('quit').onclick=()=>show('start');
-$('lines').onclick=e=>{const b=e.target.closest('[data-l]');if(b){const l=+b.dataset.l;begin([{t:'l',l,c:nextCase(l)}])}};
+$('lines').onclick=e=>{const b=e.target.closest('[data-l]');if(b){const l=+b.dataset.l;(c=>begin(l===2?[{t:'l',l,c},{t:'s',c}]:[{t:'l',l,c}]))(nextCase(l))}};
 const route=()=>{const h=location.hash.slice(1);if(h.startsWith('p=')){czeka=h.slice(2);show('postep')}else show(V.includes(h)?h:'dzis')};
 addEventListener('hashchange',route);route();
 $('sync').textContent='Postępy zapisują się na tym urządzeniu.';

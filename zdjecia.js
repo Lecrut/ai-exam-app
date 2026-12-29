@@ -31,7 +31,7 @@ const ZDJ={
  "autobus": "Przejazdy jednej linii w lutym i w kwietniu. Zobacz, co dzieje się koło piątego kilometra.",
  "kombajn": "Jabłka w sadzie w dzień i nocą przy lampie. Zwróć uwagę na liście i różne kolory owoców.",
  "grzyby": "Dwa podobne grzyby, każdy z góry i z boku. Porównaj kapelusze, a potem spód i podstawę trzonu.",
- "rafa": "Trzy zdjęcia tej samej rafy. Zwróć uwagę na kolor wody i na to, jak jasny jest piasek obok koralowca.",
+ "rafa": "Trzy zdjęcia rafy. Zwróć uwagę na kolor wody i na to, jak jasny jest piasek obok koralowca.",
  "rys": "Cztery nocne kadry z fotopułapki. Sprawdź, na których jest zwierzę, a na których tylko las.",
  "syrena": "Obraz dźwięku z ulicy: szum aut, klakson i syrena. Zobacz, które linie leżą płasko, a które falują.",
  "rozmowy": "Nagranie i zapis rozmowy z infolinią. Czy z samych słów klienta widać, w jakim jest nastroju?",
