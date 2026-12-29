@@ -18,7 +18,7 @@ const same=(a,b)=>['p','r','q','h','dni'].every(f=>{const A=a[f]||{},B=b[f]||{};
 
 // treść
 const QL=[c=>`Jakie klasyczne metody zastosujesz ${c.zd||'do tych danych'}? Omów ich działanie.`,()=>'Jakie klasyczne algorytmy mogą podjąć decyzję? Uzasadnij wybór.',()=>'Jaką architekturę sieci neuronowej zastosujesz? Uzasadnij.',()=>'Które metryki będą najbardziej adekwatne i dlaczego?',()=>'Jakie zagrożenia wiążą się z tymi danymi i co to oznacza po wdrożeniu?',()=>'Zaproponuj kompletną ścieżkę od danych do decyzji. Uzasadnij etapy.',()=>'Czy interpretowalność jest tu istotna? Jakie techniki zastosujesz?',c=>c.k[7][0]==='gt'?'Jak wiarygodnie ocenić model, skoro prawidłowa odpowiedź jest niepewna?':'Czy taki system może działać całkowicie samodzielnie?'];
-const jedno=(c,k)=>{const z=c.x.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/).find(t=>t.includes('[['+k+'|'))||c.x;return `<div class="case"><h3>${c.t}</h3><p>${z.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,a,t)=>a===k?`<mark class="cur">${t}</mark>`:t)}</p></div>`};
+const jedno=(c,k)=>{const z=c.x.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/).find(t=>t.includes('[['+k+'|'))||c.x;return `<div class="case jed"><small>Zdanie z opisu: ${c.t}</small><p>${z.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,a,t)=>a===k?`<mark class="cur">${t}</mark>`:t)}</p></div>`};
 const zwin=h=>`<details class="opisz"><summary>Pokaż opis przypadku</summary>${h}</details>`;
 const caseHtml=(c,cur,all)=>`<div class="case"><h3>${c.t}</h3><p>${c.x.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,k,t)=>k===cur?`<mark class="cur">${t}</mark>`:all?`<mark>${t}</mark>`:t)}</p></div>`;
 const sig=c=>[...c.x.matchAll(/\[\[(\w+)\|(.+?)\]\]/g)].map(m=>m[1]);
@@ -60,8 +60,8 @@ $('spraw').onclick=()=>begin(hasla(zPrz(prz),10));
 function drawStart(){
  const d=new Date(),n=Math.ceil((new Date(2027,0,19)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),t=S.dni[dzis()]||0,sum=L.reduce((a,_,i)=>a+(S.p[i]||0),0);
  $('ht').textContent=n>0?`Do 19 stycznia: ${n} ${n===1?'dzień':'dni'}`:'Powodzenia na egzaminie';
- $('hp').textContent=(sum?`Zaliczone przystanki: ${sum} z 48. `:'Osiem linii to osiem typów pytań. Dojedź każdą do końca. ')+(t?`Dzisiejsze treningi: ${t}.`:'Dziś jeszcze bez treningu.');
- $('lines').innerHTML=L.map((l,i)=>{const p=S.p[i]||0;return `<button id="l-${i}" data-l="${i}" style="--c:${l.c}"><span class="no">${i+1}</span><span>${l.n}</span><span class="track" aria-hidden="true">${[1,2,3,4,5,6].map(x=>`<i class="${x<=p?'on':''}"></i>`).join('')}</span><small>${p>=6?'odruch':p+' z 6'}</small></button>`}).join('');
+ $('hp').textContent=(sum?`Zaliczone poziomy: ${sum} z 48. `:'Na egzaminie jest osiem rodzajów pytań. Tu ćwiczysz każdy osobno. ')+(t?`Dzisiejsze treningi: ${t}.`:'Dziś jeszcze bez treningu.');
+ $('lines').innerHTML=L.map((l,i)=>{const p=S.p[i]||0;return `<button id="l-${i}" data-l="${i}" style="--c:${l.c}"><span class="no">${i+1}</span><span>${l.n}</span><span class="track" aria-hidden="true">${[1,2,3,4,5,6].map(x=>`<i class="${x<=p?'on':''}"></i>`).join('')}</span><small>${p>=6?'umiesz':p+' z 6'}</small></button>`}).join('');
  $('refl').innerHTML=Object.entries(R).map(([k,r])=>`<li style="--w:${(S.r[k]||0)/3*100}%">${r[0]}</li>`).join('');
 }
 
@@ -92,15 +92,15 @@ function opis({c}){const z=poZdaniu(c.x).map(t=>t.replace(/\[\[\w+\|(.+?)\]\]/g,
   $('zn').onclick=()=>{if(n<z.length){n++;r();$('zn').scrollIntoView({block:'nearest'})}else next()};$('zn').focus({preventScroll:true})};r()}
 function odruch(x){
  const c=x.c||mix(C.filter(c=>sig(c).includes(x.k)))[0];
- const zle=mix(Object.keys(R).filter(k=>k!==x.k&&!sig(c).includes(k)&&!G.some(g=>g.includes(k)&&g.includes(x.k)))).slice(0,2),t0=Date.now();pomoc=false;
- $('pole').innerHTML=jedno(c,x.k)+`<p class="ask">Co uruchamia ten fragment?</p><div class="opt">${mix([x.k,...zle]).map(k=>`<button id="o-${k}" data-k="${k}">${R[k][1]}</button>`).join('')}</div>${CO([x.k,...zle].sort().map(k=>R[k][1]))}<div class="fb" id="fb" hidden></div>`;
- klik(b=>{const ok=b.dataset.k===x.k,fast=!pomoc&&Date.now()-t0<=(x.c?14000:8000);S.r[x.k]=ok?Math.min(3,(S.r[x.k]||0)+(fast?1:0)):0;if(ok&&!fast)log.slow++;zalicz(ok,R[x.k][0]);save();
-  return [x.k,(ok?(fast?'Dobrze. ':'Dobrze, ale wolno. '):'')+`${R[x.k][0]} → ${R[x.k][1]}.`]});
+ const w=WN[x.k],op=[['0',w[1]],['1',w[3]],['2',w[5]]];
+ $('pole').innerHTML=jedno(c,x.k)+`<p class="ask">${w[0]}</p><div class="opt">${mix(op).map(([k,t])=>`<button id="o-${k}" data-k="${k}">${t}</button>`).join('')}</div><div class="fb" id="fb" hidden></div>`;
+ klik(b=>{const i=+b.dataset.k,ok=!i;S.r[x.k]=ok?Math.min(3,(S.r[x.k]||0)+1):0;zalicz(ok,R[x.k][0]);save();
+  return ['0',`${ok?'<b>Dobrze.</b>':`<b>To nie to.</b> ${w[2*i+2]}<br><br><b>Lepiej: ${w[1]}.</b>`} ${w[2]}<br><br><span class="egz">Na egzaminie: ${R[x.k][1]}.</span>`]});
 }
 function pytanie(x){
  const [t,l,why]=Q[x.i],o=mix([l,...mix([...L.keys()].filter(i=>i!==l)).slice(0,3)]);
- $('pole').innerHTML=`<p class="ask">${t}</p><p style="margin-bottom:14px">Na którą linię wsiadasz?</p><div class="opt">${o.map(i=>`<button class="two" id="o-${i}" data-k="${i}" style="--c:${L[i].c}"><span class="no">${i+1}</span><span>${L[i].n}</span></button>`).join('')}</div><div class="fb" id="fb" hidden></div>`;
- klik(b=>{const ok=+b.dataset.k===l;S.q[l]=ok?Math.min(3,(S.q[l]||0)+1):0;zalicz(ok,'rozpoznanie: '+L[l].n);save();return [l,(ok?'Dobrze. ':'')+why]});
+ $('pole').innerHTML=`<p class="ask">${t}</p><p style="margin-bottom:14px">O czym jest to pytanie?</p><div class="opt">${o.map(i=>`<button class="two" id="o-${i}" data-k="${i}" style="--c:${L[i].c}"><span class="no">${i+1}</span><span>${L[i].n}</span></button>`).join('')}</div><div class="fb" id="fb" hidden></div>`;
+ klik(b=>{const ok=+b.dataset.k===l;S.q[l]=ok?Math.min(3,(S.q[l]||0)+1):0;zalicz(ok,'rodzaj pytania: '+L[l].n);save();return [l,(ok?'Dobrze. ':'')+why]});
 }
 // hasła ze wszystkich przedmiotów: najsłabsze wracają najczęściej
 const hasla=(l,n)=>l.map(h=>[(S.h[h.k]||0)+Math.random()*.9,h.k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>({t:'h',k:x[1]}));
@@ -116,20 +116,20 @@ function klik(f){let d=false;const o=$('pole').querySelector('.opt');o.onclick=e
 
 const head=(l,c,op)=>`<div class="head" style="--c:${L[l].c}"><span class="no">${l+1}</span><div><h3>${QL[l](c)}</h3><small>${L[l].n}, ${op}</small></div></div>`;
 function linia(x){const p=x.guide?0:(S.p[x.l]||0);p<2?prowadz(x):p<4?pamiec(x):czysto(x)}
-function awans(x,ok){if(ok&&!x.guide)S.p[x.l]=Math.min(6,(S.p[x.l]||0)+1);else if(ok&&!(S.p[x.l]>0))S.p[x.l]=1;zalicz(ok,'linia '+(x.l+1)+': '+L[x.l].n);if(full)full.push([x.l,wzor(x.l,x.c)]);save()}
+function awans(x,ok){if(ok&&!x.guide)S.p[x.l]=Math.min(6,(S.p[x.l]||0)+1);else if(ok&&!(S.p[x.l]>0))S.p[x.l]=1;zalicz(ok,'pytanie '+(x.l+1)+': '+L[x.l].n);if(full)full.push([x.l,wzor(x.l,x.c)]);save()}
 
 // poziom 1: rozwidlenia, odpowiedź rośnie
 function prowadz(x){
  const {l,c}=x,n=l===5?6:L[l].s.length;let i=0,err=0,done=[],zle=[],opt=null;
- $('pole').innerHTML=(x.guide?zwin(caseHtml(c,'',1)):caseHtml(c,''))+head(l,c,'prowadzony')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
+ $('pole').innerHTML=(x.guide?zwin(caseHtml(c,'',1)):caseHtml(c,''))+head(l,c,'krok po kroku')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
  const opts=()=>{if(l===5)return mix(L[5].ord.map((_,j)=>j).filter(j=>j>=i)).map(j=>[String(j),L[5].ord[j][0],'']);
   const o=L[l].s[i].o,k=c.k[l][i],pl=mix(Object.keys(o).filter(y=>y!==k&&!c.nie.includes(y))).slice(0,2);return mix([k,...pl]).map(y=>[y,o[y][0],o[y][2]])};
  const draw=()=>{if(!opt&&i<n)opt=opts();const good=l===5?String(i):c.k[l][i];
-  $('rt').innerHTML=done.map(d=>`<li class="done"><span class="sq">${d[0]}</span><p>${T(d[1])}</p>${d[2].length?`<p class="branch">Inna droga: ${d[2].join('; ')}.</p>`:''}</li>`).join('')+(i<n?`<li class="now"><p class="ask">${l===5?(i?'Co dalej?':'Od czego zaczynasz?'):L[l].s[i].q}${l===5?'':WHY(l,i)}</p><div class="opt">${opt.map(([k,t,g])=>`<button id="o-${k}" data-k="${k}" class="${zle.includes(k)?'bad':''}">${t}${zle.includes(k)?`<small>${l===5?'To później. Najpierw coś, bez czego ten krok nie ma sensu.':(k[0]==='x'?cap(g):g.startsWith('to ')?'Inny model: '+g:'To pasuje'+(g.startsWith('gdy')?', ':' ')+g)+'.'}</small>`:''}</button>`).join('')}</div>${CO(opt.map(y=>y[1]))}</li>`:'');
+  $('rt').innerHTML=done.map(d=>`<li class="done"><span class="sq">${d[0]}</span>${d[3]?`<b class="wyb2">${d[3]}</b>`:''}<p>${T(d[1])}</p>${d[2].length?`<p class="branch">Inna droga: ${d[2].join('; ')}.</p>`:''}</li>`).join('')+(i<n?`<li class="now"><p class="ask">${l===5?(i?'Co dalej?':'Od czego zaczynasz?'):L[l].s[i].q}${l===5?'':WHY(l,i)}</p><div class="opt">${opt.map(([k,t,g])=>`<button id="o-${k}" data-k="${k}" class="${zle.includes(k)?'bad':''}">${t}${zle.includes(k)?`<small>${l===5?'To później. Najpierw coś, bez czego ten krok nie ma sensu.':(k[0]==='x'?cap(g):g.startsWith('to ')?'Inny model: '+g:'To pasuje'+(g.startsWith('gdy')?', ':' ')+g)+'.'}</small>`:''}</button>`).join('')}</div>${CO(opt.map(y=>y[1]))}</li>`:'');
   const o=$('rt').querySelector('.opt');if(o)o.onclick=e=>{const b=e.target.closest('button');if(!b||zle.includes(b.dataset.k))return;
    if(b.dataset.k!==good){err++;zle.push(b.dataset.k);draw();return}
    const inne=l===5?[]:opt.filter(y=>y[0]!==good&&!y[0].startsWith('x')&&!y[2].startsWith('to ')).map(y=>`${y[1]}${y[2].startsWith('gdy')?', ':' '}${y[2]}`);
-   done.push([...steps(l,c)[i],inne]);i++;zle=[];opt=null;draw();
+   done.push([...steps(l,c)[i].slice(0,2),inne,opt.find(y=>y[0]===good)[1]]);i++;zle=[];opt=null;draw();
    if(i<n){const nb=$('rt').querySelector('.opt button');nb.focus({preventScroll:true});$('rt').lastElementChild.scrollIntoView({block:'nearest'})}else fin()}};
  const fin=()=>{const ok=err<=1;awans(x,ok);
   $('kon').innerHTML=`<div class="res"><b>${ok?'Zaliczone.':'Jeszcze raz przy innej okazji.'} Pomyłki: ${err}.</b><p>${c.dop[l]?'Dopisz na koniec: '+T(c.dop[l]):'Przeczytaj całość na głos, od góry do dołu. To jest gotowa odpowiedź.'}</p></div><div class="acts"><button class="go" id="dalej">Dalej</button></div>`;$('dalej').onclick=next;$('dalej').focus({preventScroll:true});$('kon').scrollIntoView({block:'nearest'})};
@@ -170,7 +170,7 @@ async function ocen({l,c},t){
 function koniec(){
  const b=log.bad;S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
  const cale=full&&full.length?`<details class="opisz"><summary>Przeczytaj całą pracę</summary><div class="res">${full.map(([l,t])=>`<b style="margin-top:14px">${l+1}. ${L[l].n}</b><p>${t}</p>`).join('')}</div></details>`:'';
- $('pole').innerHTML=`<h2>${log.ok} z ${log.all} dobrze</h2><p style="margin-top:8px">${log.slow?`Dobrze, ale wolno: ${log.slow}. Te odruchy jeszcze wrócą. `:''}${b.length?'Do powtórki:':'Bez pomyłek.'}</p>${b.length?`<ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${cale}<div class="acts"><button class="go" id="jesz">Jeszcze jeden trening</button><button id="wroc">Na początek</button></div>`;
+ $('pole').innerHTML=`<h2>${log.ok} z ${log.all} dobrze</h2><p style="margin-top:8px">${b.length?'Do powtórki:':'Bez pomyłek.'}</p>${b.length?`<ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${cale}<div class="acts"><button class="go" id="jesz">Jeszcze jeden trening</button><button id="wroc">Na początek</button></div>`;
  const cf=full&&full.length?q.find(x=>x.c)?.c:null;if(cf){S.cp[cf.id]=1;save();if(cf.hacz){$('pole').querySelector('.acts').insertAdjacentHTML('beforebegin',`<div class="res hak"><b>Haczyk komisji</b><p>${cf.hacz[0]}</p><button id="hk">Pokaż odpowiedź</button><p id="ho" hidden>${cf.hacz[1]}</p></div>`);$('hk').onclick=()=>{$('ho').hidden=false;$('hk').hidden=true}}}
  $('jesz').onclick=runDay;$('wroc').onclick=()=>show('dzis');$('jesz').focus({preventScroll:true});scrollTo(0,0);
 }

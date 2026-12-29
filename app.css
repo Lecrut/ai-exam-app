@@ -81,7 +81,7 @@ main .band>*{max-width:760px;margin-inline:auto}main .band>h2,main .band>p{text-
 #karty{text-align:center}.karta .ale,.karta p{margin-inline:auto}#kk{flex:1}.karta{padding:28px 20px}#karty .bar{margin:0}.karta h2{text-wrap:balance}#kk ul{display:inline-block;text-align:left}#kk>h2+p{margin-inline:auto}
 .zd{max-width:34em;margin:0 auto 8px;font-size:18px}.zd p{color:var(--soft);padding:6px 0;text-align:center;margin-inline:auto}.zd p.ter{color:var(--ink);font-size:clamp(20px,5.2vw,24px);font-weight:600;line-height:1.35;padding:12px 0}
 .opisz{margin-bottom:16px;text-align:center}.opisz summary{cursor:pointer;font-weight:700;padding:12px;background:var(--panel);border-radius:8px}.opisz .case{margin-top:8px;text-align:left}
-#rt:has(.now) li.done p{display:none}
+#rt:has(.now) li.done:not(:nth-last-child(2)) p,#rt:has(.now) li.done .branch{display:none}.wyb2{display:block;font-size:19px;color:var(--ok);line-height:1.3}.wyb2::before{content:"✓ "}#rt .done p{margin-top:2px}
 .przen{text-align:center}.przen>div>p,.przen #qr{margin-inline:auto}#pw{text-align:center}#pw p{margin-inline:auto}
 header .row{max-width:1080px;margin-inline:auto}
 @media(max-width:700px){header .row{justify-content:center}#karty:not([hidden]),#lekcja:not([hidden]){min-height:calc(100dvh - env(safe-area-inset-top));padding-bottom:0}.obok{grid-template-columns:1fr}.how{display:none}#start .no{width:30px;height:30px}}
@@ -92,3 +92,6 @@ body.skup header{display:none}nav button[aria-current=page]{background:#fff;colo
 #lq{margin-block:auto!important;padding-block:12px}
 #mot{background:#ffffff26;color:#fff;width:46px;padding:0;display:grid;place-items:center;order:3}#mot svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mot .sl,#mot.noc .ks{display:none}#mot.noc .sl{display:block}
 header h1{flex:1}@media(max-width:700px){header .row{position:relative;min-height:40px}header h1{text-align:center}#mot{position:absolute;right:0;top:0;width:44px;min-height:40px;background:none}}
+.jed{text-align:center;padding:18px 20px}.jed small{color:var(--soft);font-weight:600;font-size:15px}.jed p{font-size:clamp(19px,5vw,23px);font-weight:600;line-height:1.4;margin:6px auto 0;text-wrap:balance}.jed mark.cur{outline:0;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 4px}
+#gra .fb p{text-align:center;margin-inline:auto}#gra .fb{flex-direction:column;align-items:center}.egz{color:var(--soft)}
+#gra,#karty,#lekcja{width:100%}#gra{margin-inline:auto}#gra .top{width:100%}
