@@ -34,8 +34,8 @@ nav button{background:#ffffff26;color:#fff}nav button[aria-pressed=true]{backgro
 header :focus-visible{outline-color:#fff}
 </style>
 <header class="band">
-  <div class="row"><button id="mot"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ks" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><g class="sl"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg></button><h1>Trener ścieżek</h1>
-  <nav aria-label="Widok"><button data-v="dzis">Nauka</button><button data-v="mapa">Mapa</button><button data-v="start">Trening</button><button data-v="przypadki">Przypadki</button><button data-v="wiecej">Więcej</button></nav></div>
+  <div class="row"><button id="mot"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ks" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><g class="sl"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg></button><img id="logo" src="i/192.png" width="44" height="44" alt=""><h1>Trener ścieżek</h1>
+  <nav aria-label="Widok"><button data-v="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>Nauka</button><button data-v="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M6 5h6q4 0 4 4v10"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg>Mapa</button><button data-v="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V9q0-3 3-3h6q3 0 3-3"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="4" r="1.5"/><circle cx="11" cy="6" r="1.5"/></svg>Trening</button><button data-v="przypadki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM8 11h8M8 15h6"/></svg>Przypadki</button><button data-v="wiecej"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Więcej</button></nav><div id="stan"></div></div>
 </header>
 
 <style>
@@ -57,6 +57,7 @@ header :focus-visible{outline-color:#fff}
 @media(max-width:640px){.lines button{grid-template-columns:34px minmax(0,1fr) auto;row-gap:6px}.track{grid-column:1/-1;grid-row:2}.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
+<dialog id="pow"><img alt=""><p></p><button class="go">Zamknij</button></dialog>
 <section id="dzis" class="band">
   <h2 id="dd"></h2><div id="dg0"></div>
   <div id="dp0"></div>
@@ -210,6 +211,8 @@ dialog::backdrop{background:#000a}
 <script src="wnioski.js"></script>
 <script src="nowe.js"></script>
 <script src="przypadki.js"></script>
+<script src="przypadki2.js"></script>
+<script src="zdjecia.js"></script>
 <script src="sceny1.js"></script>
 <script src="sceny2.js"></script>
 <script src="sceny3.js"></script>

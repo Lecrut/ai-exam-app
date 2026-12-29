@@ -19,8 +19,8 @@ const same=(a,b)=>['p','r','q','h','dni'].every(f=>{const A=a[f]||{},B=b[f]||{};
 // treść
 const QL=[c=>`Jakie klasyczne metody zastosujesz ${c.zd||'do tych danych'}? Omów ich działanie.`,()=>'Jakie klasyczne algorytmy mogą podjąć decyzję? Uzasadnij wybór.',()=>'Jaką architekturę sieci neuronowej zastosujesz? Uzasadnij.',()=>'Które metryki będą najbardziej adekwatne i dlaczego?',()=>'Jakie zagrożenia wiążą się z tymi danymi i co to oznacza po wdrożeniu?',()=>'Zaproponuj kompletną ścieżkę od danych do decyzji. Uzasadnij etapy.',()=>'Czy interpretowalność jest tu istotna? Jakie techniki zastosujesz?',c=>c.k[7][0]==='gt'?'Jak wiarygodnie ocenić model, skoro prawidłowa odpowiedź jest niepewna?':'Czy taki system może działać całkowicie samodzielnie?'];
 const jedno=(c,k)=>{const z=c.x.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/).find(t=>t.includes('[['+k+'|'))||c.x;return `<div class="case jed"><small>Zdanie z opisu: ${c.t}</small><p>${z.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,a,t)=>a===k?`<mark class="cur">${t}</mark>`:t)}</p></div>`};
-const zwin=h=>`<details class="opisz"><summary>Pokaż opis przypadku</summary>${h}</details>`;
-const caseHtml=(c,cur,all)=>`<div class="case"><h3>${c.t}</h3><p>${c.x.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,k,t)=>k===cur?`<mark class="cur">${t}</mark>`:all?`<mark>${t}</mark>`:t)}</p></div>`;
+const zwin=h=>`<details class="opisz"${matchMedia('(min-width:1000px)').matches?' open':''}><summary>Pokaż opis przypadku</summary>${h}</details>`;
+const caseHtml=(c,cur,all)=>`<div class="case"><h3>${c.t}</h3>${foto(c)}<p>${c.x.replace(/\[\[(\w+)\|(.+?)\]\]/g,(m,k,t)=>k===cur?`<mark class="cur">${t}</mark>`:all?`<mark>${t}</mark>`:t)}</p></div>`;
 const sig=c=>[...c.x.matchAll(/\[\[(\w+)\|(.+?)\]\]/g)].map(m=>m[1]);
 const zd=(l,i,key,c)=>{const b=c&&c.bo[l+'.'+i];return L[l].s[i].o[key][1].replace('{bo}',b?', bo '+b:'')};
 const steps=(l,c)=>l===5?L[5].ord.map(([n,t])=>[n,t.replace('{prep}',c.prep).replace('{mod}',c.mod).replace('{dec}',c.dec)]):L[l].s.map((s,i)=>[s.q,zd(l,i,c.k[l][i],c)]);
@@ -87,8 +87,9 @@ const next=()=>{pos++;step()};
 const zalicz=(ok,co)=>{log.all++;if(ok)log.ok++;else if(!log.bad.includes(co))log.bad.push(co)};
 
 const poZdaniu=t=>t.split(/(?<=[.?!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/);
+const foto=c=>ZDJ[c.id]?`<figure class="fot"><button data-foto="${c.id}" aria-label="Powiększ obrazek"><img src="zdj/${c.id}.webp" width="960" height="600" alt="${ZDJ[c.id].replace(/"/g,'&quot;')}"></button><figcaption>${ZDJ[c.id]}</figcaption></figure>`:'';
 function opis({c}){const z=poZdaniu(c.x).map(t=>t.replace(/\[\[\w+\|(.+?)\]\]/g,'$1'));let n=1;
- const r=()=>{$('pole').innerHTML=`<p class="ask">${c.t}</p><div class="zd">${z.slice(0,n).map((t,i)=>`<p class="${i===n-1?'ter':''}">${t}</p>`).join('')}</div><div class="acts"><button class="go" id="zn">${n<z.length?'Dalej':'Mam. Zaczynamy pytania'}</button></div>`;
+ const r=()=>{$('pole').innerHTML=`<p class="ask">${c.t}</p>${foto(c)}<div class="zd">${z.slice(0,n).map((t,i)=>`<p class="${i===n-1?'ter':''}">${t}</p>`).join('')}</div><div class="acts"><button class="go" id="zn">${n<z.length?'Dalej':'Mam. Zaczynamy pytania'}</button></div>`;
   $('zn').onclick=()=>{if(n<z.length){n++;r();$('zn').scrollIntoView({block:'nearest'})}else next()};$('zn').focus({preventScroll:true})};r()}
 function odruch(x){
  const c=x.c||mix(C.filter(c=>sig(c).includes(x.k)))[0];
@@ -199,7 +200,7 @@ function drawSch(){
 $('schemat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
  if(b.dataset.s){sl=+b.dataset.s;drawSch();$(id).focus({preventScroll:true})}
  else if(b.dataset.i){przed=[...sw[sl]];sw[sl][+b.dataset.i]=b.dataset.k;drawSch();$(id).focus({preventScroll:true})}});
-const drawCp=()=>$('cp').innerHTML=C.map(c=>`<button id="p-${c.id}" data-c="${c.id}" class="${S.cp[c.id]?'zrob':''}"><b>${c.t}</b>${c.x.replace(/\[\[\w+\|(.+?)\]\]/g,'$1').split('. ')[0]}.</button>`).join('');
+const drawCp=()=>$('cp').innerHTML=C.map(c=>`<button id="p-${c.id}" data-c="${c.id}" class="${S.cp[c.id]?'zrob':''}">${ZDJ[c.id]?`<img src="zdj/${c.id}.webp" width="960" height="600" loading="lazy" alt="">`:''}<b>${c.t}</b>${c.x.replace(/\[\[\w+\|(.+?)\]\]/g,'$1').split('. ')[0]}.</button>`).join('');
 $('cp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=C.find(y=>y.id===b.dataset.c);begin([{t:'o',c},...sig(c).map(k=>({t:'r',k,c})),...L.map((_,l)=>({t:'l',l,c,guide:true}))],[])};
 
 // widoki
@@ -324,10 +325,15 @@ $('mp').onclick=e=>{const a=e.target.closest('[data-dz]'),b=e.target.closest('[d
 
 // NAUKA: zawsze jedna rzecz do zrobienia teraz
 const celL=()=>{const z=LEK.filter(x=>!byla(x)).length,w=wzietych(),d=EGZ-dzien();return d>0&&d<=3?w:Math.min(12,z+w,Math.ceil((z+w)/Math.max(1,d>0?d-3:20)))};
-function drawDzis(){const n=EGZ-dzien(),pow=naDzis().length,c=celL(),w=wzietych(),x=nastL(),zl=LEK.filter(byla).length,fin=n>0&&n<=3;
+const komp=matchMedia('(min-width:1000px)');let podZ=0,podS=null;
+// na laptopie: animacja z następnej lekcji leci sama
+function podglad(x){clearInterval(podZ);podS?.czysc();podS=null;const e=$('pod');if(!komp.matches||!x)return e.remove();const f=scenaL(x)||[['',przyst(x)]],s=podS=new Scena(e.firstChild);let i=0;const r=ms=>{const [,q,z]=f[i%f.length];s.pokaz(typeof q==='function'?q(z[3]):q,ms);i++};r(0);if(!wolno&&f.length>1)podZ=setInterval(()=>{if($('dzis').hidden||document.hidden)return;r(650)},1900)}
+komp.addEventListener('change',()=>{if(!$('dzis').hidden)drawDzis()});
+function stan(){const n=EGZ-dzien(),z=LEK.filter(byla).length;$('stan').innerHTML=`${n>0?`<b>${n}</b> ${n===1?'dzień':'dni'} do egzaminu`:''}<div class="pas"><i style="width:${z/LEK.length*100}%"></i></div><small>${z} z ${LEK.length} lekcji</small>`}
+function drawDzis(){const prz=C.find(c=>!S.cp[c.id])||C[0];$('dt3').innerHTML=`${ZDJ[prz.id]?`<img src="zdj/${prz.id}.webp" width="960" height="600" alt="">`:''}<span><b>Cały przypadek</b>Opis i osiem pytań, jak na egzaminie.</span>`;const n=EGZ-dzien(),pow=naDzis().length,c=celL(),w=wzietych(),x=nastL(),zl=LEK.filter(byla).length,fin=n>0&&n<=3;
  $('dd').textContent=n>1?`${n} dni do egzaminu`:n===1?'Egzamin jest jutro':n===0?'Egzamin jest dziś. Powodzenia!':'Nauka na dziś';
  const T1=pow?['Najpierw powtórki',karty(pow),`Około ${Math.max(1,Math.round(pow/6))} min`,'Zacznij',()=>zacznijKarty(naDzis())]:w<c&&x?[DR[x[0]].t,nazL(x),'Około 1 min','Zacznij lekcję',()=>lekcja(x)]:fin||!x?['Ostatnie dni','Całe przypadki','Nowych lekcji już nie ma w planie','Wybierz przypadek',()=>show('przypadki')]:['Na dziś zrobione','Brawo!',`Następna lekcja: ${nazL(x)}`,'Jeszcze jedna lekcja',()=>lekcja(x)];
- $('dg0').innerHTML=`<small>${T1[0]}</small><b class="ile">${T1[1]}</b><p>${T1[2]}</p><button class="go" id="dr1">${T1[3]}</button>${!pow&&x&&!fin&&KOL.filter(kolej).length>2?'<button id="drl">Wylosuj inną</button>':''}`;if($('drl'))$('drl').onclick=()=>{const b=lid(nastL());for(let a=0;a<30;a++){S.los=(S.los||0)+1;if(lid(nastL())!==b)break}save();drawDzis();$('drl').focus({preventScroll:true})};$('dr1').onclick=T1[4];
+ const lek=!pow&&x&&!fin;$('dg0').innerHTML=`<div class="tr"><small>${T1[0]}</small><b class="ile">${T1[1]}</b><p>${T1[2]}</p><button class="go" id="dr1">${T1[3]}</button>${!pow&&x&&!fin&&KOL.filter(kolej).length>2?'<button id="drl">Wylosuj inną</button>':''}</div><div id="pod" aria-hidden="true"><svg viewBox="0 0 320 200"></svg></div>`;podglad(lek?x:null);if($('drl'))$('drl').onclick=()=>{const b=lid(nastL());for(let a=0;a<30;a++){S.los=(S.los||0)+1;if(lid(nastL())!==b)break}save();drawDzis();$('drl').focus({preventScroll:true})};$('dr1').onclick=T1[4];
  $('dp0').innerHTML=`<div class="dzien"><span class="${pow?'':'b'}">Powtórki<b>${pow?pow:'✓'}</b></span><span class="${w>=c?'b':''}">Lekcje dziś<b>${w>=c?'✓':w+' z '+c}</b></span><span>Wszystkie lekcje<b>${zl} z ${LEK.length}</b></span></div>`;
  const sl=Object.entries(S.z).filter(([k,v])=>v>0&&KARTY.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('ds').innerHTML=sl.length?`<h2>Najczęściej mylisz</h2><div class="sla">${sl.map(([k])=>`<button data-sl="${k}">${nazwaK(k)}</button>`).join('')}</div>`:'';
@@ -376,8 +382,12 @@ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWor
 const ust=()=>{const c=ciemny();$('mot').setAttribute('aria-label',c?'Włącz jasny wygląd':'Włącz ciemny wygląd');$('mot').title=$('mot').getAttribute('aria-label');$('mot').classList.toggle('noc',c);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=c?'#17286f':'#1238c9'};
 $('mot').onclick=()=>{D.dataset.theme=ciemny()?'light':'dark';try{localStorage.setItem('trener-motyw',D.dataset.theme)}catch(e){}ust()};sys.addEventListener('change',ust);ust()}
 
+// OBRAZKI do przypadków
+document.addEventListener('click',e=>{const b=e.target.closest('[data-foto]');if(!b)return;const d=$('pow'),k=b.dataset.foto;d.querySelector('img').src=`zdj/${k}.webp`;d.querySelector('img').alt=ZDJ[k];d.querySelector('p').textContent=ZDJ[k];d.showModal()});
+$('pow').onclick=e=>{if(e.target===$('pow')||e.target.tagName!=='P')$('pow').close()};
+
 const V=['dzis','mapa','start','schemat','przypadki','droga','slownik','postep','wiecej'],GL={schemat:'wiecej',droga:'wiecej',postep:'wiecej',slownik:'wiecej'};
-function show(v){stopClock();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
+function show(v){stopClock();stan();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
  document.body.classList.toggle('skup',v==='gra'||v==='karty'||v==='lekcja');for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(GL[v]||v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  ({dzis:drawDzis,mapa:drawMapa,przypadki:drawCp,start:drawStart,schemat:drawSch,droga:drawDr,slownik:drawSl,postep:drawPostep})[v]?.();if(!['gra','karty','lekcja'].includes(v))history.replaceState(null,'','#'+v);scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
