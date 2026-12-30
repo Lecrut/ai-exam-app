@@ -82,7 +82,7 @@ header :focus-visible{outline-color:#fff}
   <div id="kk" aria-live="polite"></div><div id="ka"></div>
 </section>
 <section id="wiecej" class="band" hidden>
-  <h2>Więcej</h2><div class="obok"><button data-v="slownik"><b>Słownik</b>Szukaj dowolnego hasła.</button><button data-v="schemat"><b>Schemat</b>Drzewko wyborów dla każdego typu pytania.</button><button data-v="droga"><b>Całość do czytania</b>Wszystkie działy tekstem, do przejrzenia przed egzaminem.</button><button data-v="postep"><b>Postępy</b>Przenieś je na drugie urządzenie albo zapisz kopię.</button></div>
+  <h2>Więcej</h2><div class="obok"><button data-v="slownik"><b>Słownik i skróty</b>Pełne nazwy, wzory i wyszukiwarka.</button><button data-v="schemat"><b>Schemat</b>Drzewko wyborów dla każdego typu pytania.</button><button data-v="droga"><b>Całość do czytania</b>Wszystkie działy tekstem, do przejrzenia przed egzaminem.</button><button data-v="postep"><b>Postępy</b>Przenieś je na drugie urządzenie albo zapisz kopię.</button></div>
 </section>
 <section id="postep" class="band" hidden>
   <h2>Postępy</h2><p>Zapisują się tylko na tym urządzeniu. Tutaj przeniesiesz je na drugie. Przy każdej karcie zostaje nowsza odpowiedź.</p><p id="pi1"></p>
@@ -195,7 +195,7 @@ dialog::backdrop{background:#000a}
 <section id="slownik" class="band" hidden>
   <h2>Słownik</h2><p style="margin-top:6px">Zakres wszystkich przedmiotów. Wybierz przedmiot, przeczytaj hasła, potem się sprawdź. Licznik pokazuje, ile haseł znasz: dwie dobre odpowiedzi z rzędu.</p>
   <select id="przw" class="wyb" aria-label="Wybierz przedmiot"></select><div class="prz" id="prz"></div><button class="go" id="spraw"></button>
-  <input id="szuk" type="search" placeholder="Szukaj, np. RMSE" aria-label="Szukaj w słowniku"><div id="lista"></div>
+  <input id="szuk" type="search" placeholder="Szukaj, np. RMSE" aria-label="Szukaj w słowniku"><details class="opisz snz" id="snz"></details><div id="lista"></div>
 </section>
 </main>
 <nav class="dol" aria-label="Menu"><button data-v="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>Nauka</button><button data-v="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M6 5h6q4 0 4 4v10"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg>Mapa</button><button data-v="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V9q0-3 3-3h6q3 0 3-3"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="4" r="1.5"/><circle cx="11" cy="6" r="1.5"/></svg>Trening</button><button data-v="przypadki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM8 11h8M8 15h6"/></svg>Przypadki</button><button data-v="wiecej"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Więcej</button></nav>
@@ -219,6 +219,8 @@ dialog::backdrop{background:#000a}
 <script src="sceny3.js"></script>
 <script src="sceny4.js"></script>
 <script src="straty.js"></script>
+<script src="nazwy.js"></script>
+<script src="pulapki.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

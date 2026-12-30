@@ -44,7 +44,7 @@ H.push(
 {k:'siecb',g:WZ,n:'Sieć bayesowska',r:'sie[ćc]\\p{L}* bayesowsk\\p{L}*',c:'Graf zależności: co wpływa na co i z jakim prawdopodobieństwem.',p:'Wnioskuje przy brakach i pokazuje, skąd wynik.',w:'P(A | B) = P(B | A) · P(A) / P(B)',e:'Alarm mógł włączyć włamywacz albo trzęsienie ziemi. Wieść o trzęsieniu zmniejsza podejrzenie włamania.',m:'To nie sieć neuronowa. Naiwny Bayes to jej najprostszy przypadek.',z:['bayes','bramki'],f:'Skierowany graf acykliczny z tablicami prawdopodobieństw warunkowych, który faktoryzuje rozkład łączny zmiennych.'}
 );
 // ŹRÓDŁA: skrót kursu, w którego materiałach metoda występuje
-const NAZ={AOC:'Analiza obrazów cyfrowych',PUM:'Podstawy uczenia maszynowego',UN:'Uczenie nienadzorowane',MSI:'Metody sztucznej inteligencji',RL:'Uczenie ze wzmocnieniem',MPAD:'Metody probabilistycznej analizy danych',DLF:'DLF',GSN:'GSN',PIAT:'PIAT',SWAD:'SWAD',AMUM:'AMUM',PROJ:'Twój projekt U-Net (kamienie nerkowe)'};
+const NAZ={AOC:'Analiza obrazów cyfrowych',PUM:'Podstawy uczenia maszynowego',UN:'Uczenie nienadzorowane',MSI:'Metody sztucznej inteligencji',RL:'Uczenie ze wzmocnieniem',MPAD:'Metody probabilistycznej analizy danych',DLF:'DLF',GSN:'GSN',PIAT:'PIAT',SWAD:'SWAD',AMUM:'AMUM',PROJ:'Segmentacja medyczna (U-Net)'};
 const ZR={};
 for(const [z,ks] of [['AOC','canny hog sift lbp progk morf kurt fft glcm gabor harris orb surf hough vj bovw wodo tlo lk kalman camshift segm detek gmm svm kmeans pca prec rec acc f1'],
 ['PUM','klasyf regr svm log drzewo las cnn mlp base prog acc prec rec fpfn rmse ridge sfs wyciek norm'],

@@ -41,7 +41,7 @@ function okno(tytul,pary,rel,ctx){
   catch(x){if(o.isConnected)o.textContent=x?.code==='rate_limited'?'Limit zapytań został wyczerpany. Spróbuj później.':'Nie udało się zapytać. Spróbuj jeszcze raz.'}b.disabled=false};
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
-const pojecie=k=>{const h=HK[k];setTimeout(()=>pokazH(k));okno(h.n,[['Prosto',h.c],['Na egzaminie powiedz',h.f],['Jak to działa',h.d],['Po co',h.p],['Wzór',h.w,1],['Przykład',h.e],['Kiedy zawodzi',h.o],['Nie pomyl',h.m],['Na wykładzie',h.wy],['Skąd to',h.zr?'Przedmiot: '+h.zr.map(z=>NAZ[z]).join(', ')+'.':'Dodane spoza zajęć, bo przydaje się w takich zadaniach.']],h.z,`${h.n}. ${h.f} ${h.c} ${h.w||''} ${h.e}`)};
+const pojecie=k=>{const h=HK[k];setTimeout(()=>pokazH(k));okno(h.n,[['Pełna nazwa',RZ[k][0]+'<br>'+RZ[k][1]],['Prosto',h.c],['Na egzaminie powiedz',h.f],['Jak to działa',h.d],['Po co',h.p],['Wzór',h.w,1],['Co znaczą litery',LIT[k]],['Przykład',h.e],['Kiedy zawodzi',h.o],['Nie pomyl',h.m],['Na wykładzie',h.wy],['Skąd to',h.zr?'Przedmiot: '+h.zr.map(z=>NAZ[z]).join(', ')+'.':'Dodane spoza zajęć, bo przydaje się w takich zadaniach.']],h.z,`${h.n}. ${h.f} ${h.c} ${h.w||''} ${h.e}`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-w]');if(!b)return;e.preventDefault();e.stopPropagation();pomoc=true;
  if(b.dataset.t)pojecie(b.dataset.t);else{const [l,i]=b.dataset.w.split('.').map(Number),t=l===5?L[5].ord[i][0]:L[l].s[i].q;okno(t,[['Po co ten krok',PO[l][i][0]],['Skąd wziąć odpowiedź',PO[l][i][1]],['Co masz do wyboru',l===5?'':Object.entries(L[l].s[i].o).filter(([k])=>!k.startsWith('x')).map(([,o])=>`<b>${o[0]}</b>: ${o[2]}.`).join('<br>')]],[],`Krok „${t}” w pytaniu egzaminacyjnym typu „${L[l].n}”. ${PO[l][i].join(' ')}`)}},true);
 $('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -51,9 +51,9 @@ function drawSl(){const f=nagie($('szuk').value.trim()),HH=zPrz(prz),g=[...new S
  $('prz').innerHTML=[['','Wszystko'],...Object.entries(NAZ)].map(([z,n])=>{const l=zPrz(z);return `<button id="z-${z||'all'}" data-z="${z}" aria-pressed="${z===prz}">${n}<small>${umie(l)} z ${l.length}</small></button>`}).join('');
  $('przw').innerHTML=[['','Wszystkie przedmioty'],...Object.entries(NAZ)].map(([z,n])=>{const l=zPrz(z);return l.length?`<option value="${z}"${z===prz?' selected':''}>${n} (${umie(l)} z ${l.length})</option>`:''}).join('');
  $('spraw').textContent=`Sprawdź się: ${Math.min(10,HH.length)} pytań`;
- if(f){const w=f.split(/\s+/),st=w.map(x=>x.length>5?x.slice(0,-2):x),tx=h=>' '+nagie(h.n+' '+h.g+' '+h.r.replace(/\\p\{L\}[*+]|[\\()?:[\]]/g,'').replace(/\|/g,' ')).replace(/[(),.„”"]/g,' '),op=h=>' '+nagie(h.c+' '+h.f+' '+h.p).replace(/[(),.„”"]/g,' '),ma=(t,q)=>q.every(x=>t.includes(' '+x)),A=HH.filter(h=>ma(tx(h),w)),C1=A.length||f.length<4?A:HH.filter(h=>nagie(h.n).replace(/[^a-z0-9]/g,'').includes(f.replace(/[^a-z0-9]/g,''))),B=C1.length?C1:HH.filter(h=>ma(tx(h),st)),D=HH.filter(h=>!B.includes(h)&&ma(op(h),w)),wp=h=>' '+nagie(h.n).replace(/[()]/g,' ');B.sort((a,b)=>ma(wp(b),w)-ma(wp(a),w));
-  const li=(n,l)=>l.length?`<div class="gr"><h3>${n}</h3><div>${l.map(h=>`<button data-t="${h.k}">${h.n}<small>${h.c}</small></button>`).join('')}</div></div>`:'';$('lista').innerHTML=li('Znalezione',B)+li('Wspominają o tym',D)||'<p style="margin-top:16px">Nie ma takiego pojęcia. Spróbuj krótszego słowa.</p>';return}
- $('lista').innerHTML=g.map(x=>{const l=HH.filter(h=>h.g===x&&(!f||(h.n+' '+h.c+' '+h.f).toLowerCase().includes(f)));return l.length?`<div class="gr"><h3>${x}</h3><div>${l.map(h=>`<button data-t="${h.k}">${h.n}${h.zr?` <em>${h.zr.map(z=>z==='PROJ'?'projekt':z).join(' · ')}</em>`:''}<small>${h.c}</small></button>`).join('')}</div></div>`:''}).join('')||'<p style="margin-top:16px">Nie ma takiego pojęcia. Spróbuj krótszego słowa.</p>'}
+ $('snz').hidden=!!f;if(f){const w=f.split(/\s+/),st=w.map(x=>x.length>5?x.slice(0,-2):x),tx=h=>' '+nagie(h.n+' '+h.g+' '+RZ[h.k].join(' ')+' '+h.r.replace(/\\p\{L\}[*+]|[\\()?:[\]]/g,'').replace(/\|/g,' ')).replace(/[(),.„”"]/g,' '),op=h=>' '+nagie(h.c+' '+h.f+' '+h.p).replace(/[(),.„”"]/g,' '),ma=(t,q)=>q.every(x=>t.includes(' '+x)),A=HH.filter(h=>ma(tx(h),w)),C1=A.length||f.length<4?A:HH.filter(h=>nagie(h.n).replace(/[^a-z0-9]/g,'').includes(f.replace(/[^a-z0-9]/g,''))),B=C1.length?C1:HH.filter(h=>ma(tx(h),st)),D=HH.filter(h=>!B.includes(h)&&ma(op(h),w)),wp=h=>' '+nagie(h.n).replace(/[()]/g,' ');B.sort((a,b)=>ma(wp(b),w)-ma(wp(a),w));
+  const li=(n,l)=>l.length?`<div class="gr"><h3>${n}</h3><div>${l.map(h=>`<button data-t="${h.k}">${h.n}<small><b lang="en">${RZ[h.k][0]}</b><br>${h.c}</small></button>`).join('')}</div></div>`:'';$('lista').innerHTML=li('Znalezione',B)+li('Wspominają o tym',D)||'<p style="margin-top:16px">Nie ma takiego pojęcia. Spróbuj krótszego słowa.</p>';return}
+ $('lista').innerHTML=g.map(x=>{const l=HH.filter(h=>h.g===x&&(!f||(h.n+' '+h.c+' '+h.f).toLowerCase().includes(f)));return l.length?`<div class="gr"><h3>${x}</h3><div>${l.map(h=>`<button data-t="${h.k}">${h.n}${h.zr?` <em>${h.zr.map(z=>z==='PROJ'?'U-Net':z).join(' · ')}</em>`:''}<small>${h.c}</small></button>`).join('')}</div></div>`:''}).join('')||'<p style="margin-top:16px">Nie ma takiego pojęcia. Spróbuj krótszego słowa.</p>'}
 $('szuk').oninput=drawSl;
 $('prz').onclick=e=>{const b=e.target.closest('button');if(!b)return;prz=b.dataset.z;drawSl();$('z-'+(prz||'all')).focus({preventScroll:true})};
 $('spraw').onclick=()=>begin(hasla(zPrz(prz),10));
@@ -119,9 +119,9 @@ function pytanie(x){
 const hasla=(l,n)=>l.map(h=>[(S.h[h.k]||0)+Math.random()*.9,h.k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>({t:'h',k:x[1]}));
 function haslo(x){
  const h=HK[x.k],kand=H.filter(y=>y.k!==h.k&&y.n!==h.n),gr=mix(kand.filter(y=>y.g===h.g)),re=mix(kand.filter(y=>y.g!==h.g&&(y.zr||[]).some(z=>(h.zr||[]).includes(z)))),zle=[...gr,...re,...mix(kand)].filter((y,i,a)=>a.indexOf(y)===i).slice(0,3),v=(S.h[h.k]||0)%2;
- $('pole').innerHTML=v?`<p class="ask">${h.n}: jaki opis pasuje?</p><div class="opt">${mix([h,...zle]).map(y=>`<button id="o-${y.k}" data-k="${y.k}">${y.c}</button>`).join('')}</div><div class="fb" id="fb" hidden></div>`
+ $('pole').innerHTML=v?`<p class="ask">${h.n}: jaki opis pasuje?</p><div class="opt">${mix([[h.k,h.c],...PH[h.k].map((y,i)=>['z'+i,y[0]])]).map(y=>`<button id="o-${y[0]}" data-k="${y[0]}">${y[1]}</button>`).join('')}</div><div class="fb" id="fb" hidden></div>`
   :`<p class="ask">${h.c}</p><p style="margin-bottom:14px">Co to jest?</p><div class="opt">${mix([h,...zle]).map(y=>`<button id="o-${y.k}" data-k="${y.k}">${y.n}</button>`).join('')}</div><div class="fb" id="fb" hidden></div>`;
- klik(b=>{const ok=b.dataset.k===h.k;S.h[h.k]=ok?Math.min(3,(S.h[h.k]||0)+1):0;zalicz(ok,h.n);if(!ok)blad('h:'+h.k);save();return [h.k,(ok?'Dobrze. ':'')+h.n+'. '+h.f]});
+ klik(b=>{const ok=b.dataset.k===h.k;S.h[h.k]=ok?Math.min(3,(S.h[h.k]||0)+1):0;zalicz(ok,h.n);if(!ok)blad('h:'+h.k);save();const zl=b.dataset.k[0]==='z'&&/^z\d$/.test(b.dataset.k)?PH[h.k][+b.dataset.k[1]][1]+'<br><br>':'';return [h.k,(ok?'Dobrze. ':zl)+`<b>${h.n}</b> (${RZ[h.k][0]}). `+h.c]});
 }
 function klik(f){let d=false;const o=$('pole').querySelector('.opt');o.onclick=e=>{const b=e.target.closest('button');if(!b||d)return;d=true;const [k,t]=f(b);
  for(const y of o.children)y.classList.add(y.dataset.k===String(k)?'good':y===b?'bad':'dim');
@@ -150,12 +150,15 @@ function prowadz(x){
 }
 // poziom 2: same pytania do siebie
 function pamiec(x){
- const {l,c}=x,st=steps(l,c);let i=0,ok=0,open=false,done=[];
- $('pole').innerHTML=caseHtml(c,'')+head(l,c,'z pamięci')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
- const draw=()=>{$('rt').innerHTML=done.map((d,j)=>`<li class="${d?'done':''}"><span class="sq">${st[j][0]}</span><p>${T(st[j][1])}</p></li>`).join('')+(i<st.length?`<li class="now"><p class="ask">${l===5?`Etap ${i+1}: jaki i po co?`:st[i][0]}${l===5?'':WHY(l,i)}</p>${open?`<p>${l===5?`<b>${st[i][0]}.</b> `:''}${T(st[i][1])}</p><div class="acts"><button class="go" id="tak">Miałem to</button><button id="nie">Nie miałem</button></div>`:'<div class="acts"><button class="go" id="odk">Powiedziałem na głos, pokaż</button></div>'}</li>`:'');
+ const {l,c}=x,st=steps(l,c);let i=0,ok=0,done=[],wy=null,opt=null;
+ $('pole').innerHTML=caseHtml(c,'')+head(l,c,'jedna szansa na krok')+`<ol class="route" id="rt" style="--c:${L[l].c}"></ol><div id="kon"></div>`;
+ const opts=()=>{if(l===5)return mix([i,...mix(L[5].ord.map((_,j)=>j).filter(j=>j>i)).slice(0,3)]).map(j=>[String(j),L[5].ord[j][0],'To później. Najpierw coś, bez czego ten krok nie ma sensu.']);
+  const o=L[l].s[i].o,k=c.k[l][i];return mix([k,...mix(Object.keys(o).filter(y=>y!==k&&!c.nie.includes(y))).slice(0,3)]).map(y=>[y,o[y][0],(y[0]==='x'?cap(o[y][2]):o[y][2].startsWith('to ')?'Inny model: '+o[y][2]:'To pasuje'+(o[y][2].startsWith('gdy')?', ':' ')+o[y][2])+'.'])};
+ const draw=()=>{const dobra=l===5?String(i):i<st.length?c.k[l][i]:'';if(i<st.length&&!opt)opt=opts();
+  $('rt').innerHTML=done.map((d,j)=>`<li class="${d?'done':''}"><span class="sq">${st[j][0]}</span><p>${T(st[j][1])}</p></li>`).join('')+(i<st.length?`<li class="now"><p class="ask">${l===5?(i?'Co dalej?':'Od czego zaczynasz?'):st[i][0]}${l===5?'':WHY(l,i)}</p><div class="opt">${opt.map(([k,t,g])=>`<button id="o-${k}" data-k="${k}"${wy?' disabled':''} class="${wy?k===dobra?'good':k===wy?'bad':'dim':''}">${t}${wy===k&&k!==dobra?`<small>${g}</small>`:''}</button>`).join('')}</div>${wy?`<p style="margin-top:12px">${T(st[i][1])}</p><div class="acts"><button class="go" id="odk">${i<st.length-1?'Następny krok':'Podsumowanie'}</button></div>`:''}</li>`:'');
   if(i>=st.length){const z=ok>=st.length-1;awans(x,z);$('kon').innerHTML=`<div class="res"><b>${z?'Zaliczone':'Jeszcze nie'}: ${ok} z ${st.length}.</b><p>${c.dop[l]?'Dopisz na koniec: '+T(c.dop[l]):L[l].cel}</p></div><div class="acts"><button class="go" id="dalej">Dalej</button></div>`;$('dalej').onclick=next;$('dalej').focus({preventScroll:true});$('kon').scrollIntoView({block:'nearest'});return}
-  if(open){const f=g=>()=>{done.push(g);if(g)ok++;i++;open=false;draw()};$('tak').onclick=f(true);$('nie').onclick=f(false);$('tak').focus({preventScroll:true})}
-  else{$('odk').onclick=()=>{open=true;draw()};if(i)$('odk').focus({preventScroll:true})}
+  if(wy){$('odk').onclick=()=>{done.push(wy===dobra);i++;wy=opt=null;draw()};$('odk').focus({preventScroll:true})}
+  else $('rt').querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b)return;wy=b.dataset.k;if(wy===dobra)ok++;draw()};
   $('rt').lastElementChild.scrollIntoView({block:'nearest'})};
  draw();
 }
@@ -184,7 +187,7 @@ function koniec(){
  const b=log.bad;S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
  const cale=full&&full.length?`<details class="opisz"><summary>Przeczytaj całą pracę</summary><div class="res">${full.map(([l,t])=>`<b style="margin-top:14px">${l+1}. ${L[l].n}</b><p>${t}</p>`).join('')}</div></details>`:'';
  $('pole').innerHTML=`<h2>${log.ok} z ${log.all} dobrze</h2><p style="margin-top:8px">${b.length?'Do powtórki:':'Bez pomyłek.'}</p>${b.length?`<ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${cale}<div class="acts"><button class="go" id="jesz">Jeszcze jeden trening</button><button id="wroc">Na początek</button></div>`;
- const cf=full&&full.length?q.find(x=>x.c)?.c:null;if(cf){S.cp[cf.id]=1;save();if(cf.hacz){$('pole').querySelector('.acts').insertAdjacentHTML('beforebegin',`<div class="res hak"><b>Haczyk komisji</b><p>${cf.hacz[0]}</p><button id="hk">Pokaż odpowiedź</button><p id="ho" hidden>${cf.hacz[1]}</p></div>`);$('hk').onclick=()=>{$('ho').hidden=false;$('hk').hidden=true}}}
+ const cf=full&&full.length?q.find(x=>x.c)?.c:null;if(cf){S.cp[cf.id]=1;save();if(cf.hacz){$('pole').querySelector('.acts').insertAdjacentHTML('beforebegin',`<div class="res hak"><b>Haczyk komisji</b><p>${cf.hacz[0]}</p><div class="opt" id="hk">${mix([[cf.hacz[1],''],...PC[cf.id]]).map((y,i,a)=>`<button data-pow="${y[1].replace(/"/g,'&quot;')}" data-ok="${y[1]?0:1}">${y[0]}</button>`).join('')}</div><p id="ho" aria-live="polite"></p></div>`);$('hk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.ok==='1';for(const y of $('hk').children){y.disabled=true;y.classList.add(y.dataset.ok==='1'?'good':y===b?'bad':'dim')}$('ho').textContent=ok?'Dobrze.':b.dataset.pow}}}
  $('jesz').onclick=runDay;$('wroc').onclick=()=>show('dzis');$('jesz').focus({preventScroll:true});scrollTo(0,0);
 }
 
@@ -222,7 +225,7 @@ const dn=s=>s[3]||HK[s[0]].n,los=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]
 function drawDr(){const d=DR[dk],n=dz||d.s.length,last=n===d.s.length;
  $('dpw').innerHTML=DR.map((x,i)=>`<option value="${i}"${i===dk?' selected':''}>${x.t}</option>`).join('');
  $('dp').innerHTML=DR.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===dk}">${x.t}</button>`).join('');
- const nast=last?null:d.s[n],op=nast?los([nast,...los(d.s.filter((s,i)=>i>n||i<n-1).filter(s=>dn(s)!==dn(nast))).slice(0,2)]):[];
+ const nast=last||!PD[dk+'.'+(n-1)]?null:d.s[n],op=nast?los([nast,...PD[dk+'.'+(n-1)].map(x=>[x[0],'','',x[2]?x[0]:HK[x[0]].n])]):[];
  $('dr').innerHTML=`<h2 style="font-size:26px">${d.t}</h2><p style="margin:4px 0 14px">${d.i}${d.z?`<br><span style="color:var(--soft)">Przedmiot: ${NAZ[d.z]}</span>`:''}</p><div class="acts" style="margin:0 0 24px"><button id="dg">${dz?'Pokaż całość':'Zgaduj następny krok'}</button></div>
  <ol class="route" style="--c:var(--mark)">${d.s.slice(0,n).map((s,i)=>`<li class="done"><h3>${dn(s)} <button class="why" data-t="${s[0]}" aria-label="Wyjaśnij: ${dn(s)}">?</button></h3><p>${s[1]}</p><p class="ale"><b>${i===d.s.length-1?'O czym pamiętać':'Gdzie zawodzi'}</b>${s[2]}</p></li>`).join('')}${nast?`<li class="now" id="dt2"><h3>Co na to pomoże?</h3><div class="opt" style="display:grid;gap:8px;margin-top:10px;max-width:520px">${op.map(s=>`<button data-o="${s===nast?1:0}">${dn(s)}</button>`).join('')}</div><p id="dw" aria-live="polite"></p></li>`:''}</ol>${last?`<div class="acts">${dz?'<button id="dg2">Jeszcze raz</button>':''}<button class="go" id="dnx">Dalej: ${DR[(dk+1)%DR.length].t}</button></div>`:''}`;
  $('dg').onclick=()=>{dz=dz?0:1;drawDr()};if($('dg2'))$('dg2').onclick=()=>{dz=1;drawDr();$('dr').scrollIntoView()};
@@ -240,29 +243,32 @@ const nazwaK=k=>{if(k[0]==='h')return HK[k.slice(2)].n;const [i,j]=k.slice(2).sp
 const blad=k=>{S.z[k]=Math.min(7,(S.z[k]||0)+1);if(S.f[k])S.f[k]=[0,dzien(),dzien()]};
 function nowyStan(k,oc,powrot){const f=S.f[k],t=dzien(),b=oc===0?0:oc===1?1:powrot?1:f?Math.min(4,f[0]+1):2;return [b,t+INT[b],t]}
 
+// pełne nazwy i wzór z rozpisanymi literami
+const nowaN=k=>!HK[k].n.toLowerCase().includes(RZ[k][0].toLowerCase()),rozw=(k,pl=1)=>nowaN(k)||pl?`<p class="rzw">${nowaN(k)?`<b lang="en">${RZ[k][0]}</b>`:''}${pl?(nowaN(k)?'<br>':'')+RZ[k][1]:''}</p>`:'',wzorB=k=>HK[k].w?`<p class="wzb">${HK[k].w}</p>${LIT[k]?`<p class="lit">${LIT[k]}</p>`:''}`:'';
+// pytanie do karty: [nagłówek, pytanie, [[tekst, dlaczego źle | null]], co pokazać po odpowiedzi]; pierwsza opcja jest dobra
+function pytK(k){
+ if(k[0]==='h'){const q=k.slice(2),h=HK[q];return [`<small>${h.g}</small><h2>${h.n}</h2>${rozw(q,0)}`,'Co to jest?',[[h.c,null],...PH[q]],`<p><b>${h.n}</b>: ${RZ[q][1]}.</p>${wzorB(q)}${h.e?`<p><b>Przykład.</b> ${h.e}</p>`:''}<button class="wiecej" data-t="${q}">Więcej i animacja</button>`]}
+ const [i,j]=k.slice(2).split('.').map(Number),d=DR[i],s=d.s[j],n=d.s[j+1],p=PD[i+'.'+j],a=`<small>${d.t}</small><h2>${dn(s)}</h2>${s[3]?'':rozw(s[0],0)}`;
+ if(!p){const o=mix(d.s.filter(y=>y[0]!==s[0]&&y[2]&&y[2]!==s[2])).slice(0,2);return [a,'Gdzie to zawodzi?',[[s[2],null],...o.map(y=>[y[2],`To wada innej metody: ${dn(y)}.`])],`<button class="wiecej" data-t="${s[0]}">Więcej i animacja</button>`]}
+ return [`${a}<p>${s[2]}</p>`,'Co na to pomoże?',[[dn(n),null],...p.map(x=>x[2]?[x[0],x[1]]:[HK[x[0]].n,'Nie rozwiązuje tego kłopotu. '+HK[x[0]].c])],`<p>${zdania(n[1])[0]}</p>${n[3]?'':rozw(n[0])}<button class="wiecej" data-t="${n[0]}">Więcej i animacja</button>`]}
 let kol=[],kp=0,odkr=false,wroc=new Set(),wyn=[0,0,0];
 function zacznijKarty(l){kol=mix(l).slice(0,10);kp=0;wroc=new Set();wyn=[0,0,0];if(kol.length){show('karty');karta()}}
 function karta(){
  odkr=false;$('kb').style.width=kp/kol.length*100+'%';$('kc').textContent=kp<kol.length?`${kp+1} z ${kol.length}`:'';
  if(kp>=kol.length)return koniecKart();
- const k=kol[kp];let a,b;
- if(k[0]==='h'){const h=HK[k.slice(2)];
-  a=`<small>${h.g}</small><h2>${h.n}</h2><p class="pyt">Powiedz jednym zdaniem, co to jest.</p>`;
-  b=`<p class="gl">${h.c}</p>${h.o?`<h3>Zawodzi</h3><p>${zdania(h.o)[0]}</p>`:''}<button class="wiecej" data-t="${h.k}">Więcej i wzór</button>`}
- else{const [i,j]=k.slice(2).split('.').map(Number),d=DR[i],s=d.s[j],n=d.s[j+1];
-  a=`<small>${d.t}</small><h2>${dn(s)}</h2><p>${s[2]}</p><p class="pyt">Co na to pomoże?</p>`;
-  b=`<p class="gl">${dn(n)}</p><p>${zdania(n[1])[0]}</p><button class="wiecej" data-t="${n[0]}">Więcej i wzór</button>`}
- $('kk').innerHTML=`<div class="karta">${a}</div><div class="karta tyl" id="kt" hidden>${b}</div>`;
- $('ka').innerHTML='<button class="go" id="kod">Pokaż odpowiedź</button>';$('kod').onclick=odkryj;$('kod').focus({preventScroll:true});scrollTo(0,0);
+ const [a,p,op,po]=pytK(kol[kp]);
+ $('kk').innerHTML=`<div class="karta">${a}<p class="pyt">${p}</p></div><div class="opt" id="ko">${mix(op.map((_,i)=>i)).map(i=>`<button data-i="${i}">${op[i][0]}</button>`).join('')}</div><div class="karta tyl" id="kt" hidden></div>`;$('ka').innerHTML='';scrollTo(0,0);
+ $('ko').onclick=e=>{const b=e.target.closest('button');if(!b||odkr)return;odkr=true;const i=+b.dataset.i,ok=!i;
+  for(const y of $('ko').children){y.disabled=true;y.classList.add(y.dataset.i==='0'?'good':y===b?'bad':'dim')}
+  $('kt').hidden=false;$('kt').innerHTML=`<p class="gl">${ok?'Dobrze.':'Nie tym razem.'}</p>${ok?op.slice(1).map(x=>`<p class="nie">„${x[0]}”<br><b>${x[1]}</b></p>`).join(''):`<p class="nie"><b>${op[i][1]}</b></p>`}${po}`;
+  $('ka').innerHTML=ok?'<button class="go" data-oc="2">Dalej</button><button data-oc="1">Zgadywałem, pokaż jutro</button>':'<button class="go" data-oc="0">Dalej, wróci za chwilę</button>';
+  $('ka').firstChild.focus({preventScroll:true});$('kt').scrollIntoView({block:'nearest'})}
 }
-function odkryj(){if(odkr)return;odkr=true;const k=kol[kp],p=wroc.has(k);$('kt').hidden=false;
- $('ka').innerHTML=['Nie wiem','Prawie','Umiem'].map((t,i)=>`<button data-oc="${i}" class="oc${i}">${t}<small>${i?dniTxt(nowyStan(k,i,p)[1]-dzien()):'za chwilę'}</small></button>`).join('');
- $('kt').scrollIntoView({block:'nearest'})}
 function ocenKarte(i){const k=kol[kp],p=wroc.has(k);
  S.f[k]=nowyStan(k,i,p);if(!p)wyn[i]++;if(i===0){S.z[k]=Math.min(7,(S.z[k]||0)+1);wroc.add(k);kol.splice(Math.min(kol.length,kp+5),0,k)}else if(i===2&&S.z[k]&&!p)S.z[k]--;
  save();kp++;karta()}
 $('ka').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(b)ocenKarte(+b.dataset.oc)});
-addEventListener('keydown',e=>{if($('karty').hidden||$('dlg').open||kp>=kol.length||e.ctrlKey||e.metaKey||e.altKey)return;if(!odkr&&(e.key===' '||e.key==='Enter')){e.preventDefault();odkryj()}else if(odkr&&'123'.includes(e.key)&&!e.repeat)ocenKarte(+e.key-1)});
+addEventListener('keydown',e=>{if($('karty').hidden||$('dlg').open||kp>=kol.length||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(!odkr&&'123'.includes(e.key))$('ko')?.children[+e.key-1]?.click()});
 function koniecKart(){S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();const z=naDzis().length;
  $('kk').innerHTML=`<h2>${z?'Seria zrobiona':'Na dziś wszystko'}</h2><p style="margin-top:8px">Umiesz: ${wyn[2]}. Prawie: ${wyn[1]}. Do powtórki: ${wyn[0]}.</p>${wroc.size?`<h3 style="margin-top:20px">Wróci najszybciej</h3><ul>${[...wroc].map(k=>`<li>${nazwaK(k)}</li>`).join('')}</ul>`:''}`;
  $('ka').innerHTML=`${z?`<button class="go" id="kd">Dalej, zostało: ${z}</button>`:''}<button id="kw"${z?'':' class="go"'}>Gotowe</button>`;
@@ -309,7 +315,7 @@ let le=null,ek=0,ekr=[],scn=null,lblad=0;
 function lekcja(x){le=x;ek=0;lblad=0;const s=DR[x[0]].s[x[1]],sc=scenaL(x);
  ekr=(sc?sc.map(f=>({t:f[0],e:f[1],s:f[2]})):zdania(s[1]).map(t=>({t,e:przyst(x)})));const ost=ekr.at(-1);
  if(s[2])ekr.push({t:s[2],e:typeof ost.e==='function'?ost.e(ost.s[3]):ost.e,z:1});ekr.push({p:1});
- show('lekcja');scn=scn||new Scena($('ls'));scn.czysc();$('ln').textContent=nazL(x);ekran()}
+ show('lekcja');scn=scn||new Scena($('ls'));scn.czysc();$('ln').innerHTML=nazL(x)+(DR[x[0]].s[x[1]][3]||!nowaN(DR[x[0]].s[x[1]][0])?'':`<small lang="en">${RZ[DR[x[0]].s[x[1]][0]][0]}</small>`);ekran()}
 function ekran(){stopP();const x=ekr[ek],n=ekr.length;$('lk').innerHTML=ekr.map((_,i)=>`<i class="${i<ek?'b':i===ek?'ter':''}"></i>`).join('');$('lk').setAttribute('aria-label',`Ekran ${ek+1} z ${n}`);
  $('lw').disabled=!ek;$('lsl').hidden=!x.s;$('lq').hidden=true;$('lp').parentNode.hidden=!!x.p;$('lg').hidden=false;$('ls').toggleAttribute('hidden',!!x.p);$('lz').hidden=!x.z;
  if(x.p)return pytL();
@@ -317,15 +323,15 @@ function ekran(){stopP();const x=ekr[ek],n=ekr.length;$('lk').innerHTML=ekr.map(
  if(x.s){const r=$('lr');[r.min,r.max,r.step]=x.s;r.value=x.s[3];$('lrt').textContent=x.s[4];r.onpointerdown=()=>stopP();r.oninput=()=>{stopP();scn.pokaz(x.e(+r.value),0)}}
  scn.pokaz(f?x.e(x.s[3]):x.e,wolno?0:650);if(x.s)stopP=przejazd(scn,x.e,x.s,$('lr'));scrollTo(0,0)}
 function pytL(){const [i,j]=le,d=DR[i],s=d.s[j],h=HK[s[0]],zaw=!!s[3]||j%2===1&&!!s[2];let op;
- if(zaw)op=[s[2],...mix([...d.s,...DR[(i+1)%DR.length].s].filter(y=>y[2]&&y[0]!==s[0]&&y[2]!==s[2])).slice(0,2).map(y=>y[2])];
- else op=[h.c,...mix(H.filter(y=>y.k!==h.k&&y.g===h.g&&!h.z.includes(y.k))).concat(mix(H.filter(y=>y.g!==h.g))).slice(0,2).map(y=>y.c)];
- $('lg').hidden=true;$('lq').hidden=false;$('lq').innerHTML=`<p class="ask">${zaw?(j===d.s.length-1?`O czym pamiętać przy: ${dn(s)}?`:`Gdzie zawodzi: ${dn(s)}?`):`Co pasuje do: ${dn(s)}?`}</p><div class="opt">${mix(op).map(o=>`<button data-ok="${o===op[0]?1:0}">${zaw?zdania(o)[0]:o}</button>`).join('')}</div><p id="lo" aria-live="polite"></p>`;
- $('lq').querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.ok==='0'){lblad++;b.disabled=true;b.classList.add('bad');$('lo').textContent='To opis czegoś innego. Spróbuj jeszcze raz.';return}b.classList.add('good');for(const y of $('lq').querySelectorAll('.opt button'))y.disabled=true;konL()};scrollTo(0,0)}
+ if(zaw){const o=mix(d.s.filter(y=>y[2]&&y[0]!==s[0]&&y[2]!==s[2])).slice(0,2);if(o.length<2)o.push(...mix(DR[(i+1)%DR.length].s.filter(y=>y[2])).slice(0,2-o.length));op=[[zdania(s[2])[0],''],...o.map(y=>[zdania(y[2])[0],`To dotyczy czegoś innego: ${dn(y)}.`])]}
+ else op=[[h.c,''],...PH[s[0]]];
+ $('lg').hidden=true;$('lq').hidden=false;$('lq').innerHTML=`<p class="ask">${zaw?(j===d.s.length-1?`O czym pamiętać przy: ${dn(s)}?`:`Gdzie zawodzi: ${dn(s)}?`):`Co pasuje do: ${dn(s)}?`}</p><div class="opt">${mix(op).map(o=>`<button data-ok="${o===op[0]?1:0}" data-i="${op.indexOf(o)}">${o[0]}</button>`).join('')}</div><p id="lo" aria-live="polite"></p>`;
+ $('lq').querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.ok==='0'){lblad++;b.disabled=true;b.classList.add('bad');$('lo').innerHTML=`<b>${op[+b.dataset.i][1]}</b> Spróbuj jeszcze raz.`;return}b.classList.add('good');for(const y of $('lq').querySelectorAll('.opt button'))y.disabled=true;konL()};scrollTo(0,0)}
 function konL(){const [i,j]=le,d=DR[i].s,s=d[j],t=dzien(),nowa=!byla(le);
  for(const k of ['h:'+s[0],...(j<DR[i].s.length-1?['d:'+i+'.'+j]:[])])if(!S.f[k])S.f[k]=[1,t+1,t];
  if(nowa){S.nd=[t,wzietych()+1];S.l[lid(le)]=1}S.ost=i;S.dni[dzis()]=(S.dni[dzis()]||0)+1;save();
  const n=nastL(),k=j<d.length-1?[i,j+1]:null;
- $('lo').innerHTML=`<b>Dobrze!</b> ${k?`Tam, gdzie to zawodzi, pomaga: ${nazL(k)}.`:'Koniec tego działu.'}`;
+ $('lo').innerHTML=`<b>Dobrze!</b> ${k?PD[i+'.'+j]?`Tam, gdzie to zawodzi, pomaga: ${nazL(k)}.`:'':'Koniec tego działu.'}`+(HK[s[0]].w?`<span class="wzl">${wzorB(s[0]).replace(/<(\/?)p/g,'<$1span')}</span>`:'');
  $('lo').insertAdjacentHTML('afterend',`<div class="acts">${n?`<button class="go" id="ld">Losowa: ${nazL(n)}</button>`:''}${k&&!(n&&lid(n)===lid(k))?`<button id="lkk">Ciąg dalszy: ${nazL(k)}</button>`:''}<button id="lh">Na dziś starczy</button></div>`);if(n){$('ld').onclick=()=>lekcja(n);$('ld').focus({preventScroll:true})}if($('lkk'))$('lkk').onclick=()=>lekcja(k);$('lh').onclick=()=>show('dzis')}
 $('ld0').onclick=()=>{if(ek<ekr.length-1){ek++;ekran()}};$('lw').onclick=()=>{if(ek){ek--;ekran()}};$('lx').onclick=()=>{stopP();show('dzis')};$('li').onclick=()=>pojecie(DR[le[0]].s[le[1]][0]);
 addEventListener('keydown',e=>{if($('lekcja').hidden||$('dlg').open||e.target.id==='lr')return;if(e.key==='ArrowRight'&&!ekr[ek].p){ek++;ekran()}if(e.key==='ArrowLeft'&&ek){ek--;ekran()}});
@@ -392,7 +398,7 @@ $('pk').onclick=async()=>{try{await navigator.clipboard.writeText(czeka);$('pm')
 $('ps').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({trener:1,...S})],{type:'application/json'}));a.href=u;a.download='trener-postepy-'+dzis()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3)};
 $('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o?.trener!==1)throw 0;wczytaj(o)}catch(x){$('pm').textContent='To nie jest kopia postępów z tej aplikacji.'}};
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const byl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!byl)return;const czek=()=>{if($('gra').hidden&&$('karty').hidden&&$('lekcja').hidden&&!$('dlg').open)location.reload();else setTimeout(czek,1500)};czek()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 // MOTYW: domyślnie jak w telefonie, po kliknięciu zapamiętany
 {const sys=matchMedia('(prefers-color-scheme:dark)'),D=document.documentElement,ciemny=()=>(D.dataset.theme||(sys.matches?'dark':'light'))==='dark';
@@ -414,6 +420,8 @@ function pokazH(k){stopP();const f=SC[k];if(!f||!$('dt').querySelector('dl'))ret
   if(z){[r.min,r.max,r.step]=z;r.value=z[3];r.previousSibling.textContent=z[4];r.oninput=()=>{stopP();s.pokaz(e(+r.value),0)}}s.pokaz(z?e(z[3]):e,wolno?0:650);if(z)stopP=przejazd(s,e,z,r)};
  d.querySelector('.acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;i=(i+ +b.dataset.x+f.length)%f.length;u()};r.onpointerdown=()=>stopP();u()}
 $('dlg').addEventListener('close',()=>stopP());
+
+$('snz').innerHTML='<summary>Ściąga: skróty i pełne nazwy</summary>'+[...new Set(H.map(h=>h.g))].map(g=>`<h3>${g}</h3><table>${H.filter(h=>h.g===g).map(h=>`<tr><td><button data-t="${h.k}">${h.n}</button></td><td><b lang="en">${RZ[h.k][0]}</b><small>${RZ[h.k][1]}</small></td></tr>`).join('')}</table>`).join('');
 
 const V=['dzis','mapa','start','schemat','przypadki','droga','slownik','postep','wiecej'],GL={schemat:'wiecej',droga:'wiecej',postep:'wiecej',slownik:'wiecej'};
 function show(v){stopClock();stan();if($('dlg').open)$('dlg').close();for(const x of [...V,'gra','karty','lekcja'])$(x).hidden=x!==v;
